@@ -27,12 +27,26 @@ npm run dev
 * 폰(같은 와이파이): `npm run dev` 출력의 `Network:` 주소 (예: http://192.168.0.150:5173)
 * 현재 Node 16 호환을 위해 Vite 4.5를 사용 중. Node 20+로 올리면 Vite 최신으로 갱신 예정.
 
+### 음성 (Azure Speech)
+
+1. `.env.example`을 복사해 `.env.local`을 만들고 `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION`을 채운다. (git에 올라가지 않음)
+2. PC: `npm run dev` → http://localhost:5173 (localhost는 HTTPS 없이도 마이크 사용 가능)
+3. 폰(같은 와이파이): `npm run dev:https` → `https://192.168.0.150:5173`. 자체 서명 인증서라 "안전하지 않음" 경고가 나오면 "고급 → 계속"으로 들어간다.
+4. 키가 없거나 연결이 안 되면 자동으로 **연습 모드**(브라우저 기본 음성 + 정해진 내 대사)로 동작한다.
+
+### 배포 (Vercel)
+
+* GitHub 저장소를 Vercel에 Import → Framework: Vite (자동 인식). `api/` 폴더가 서버리스 함수가 된다.
+* Vercel 프로젝트 Settings → Environment Variables에 `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION`, `APP_PASSCODE`를 넣는다.
+* 폰에서 배포 주소를 열면 처음 한 번 접속 비밀번호(`APP_PASSCODE`)를 묻는다.
+
 ## 폴더 구조
 
 * `src/data/` — NPC(`npcs.ts`), 장소·규칙 기본값(`places.ts`), 타입(`types.ts`)
 * `src/components/Character.tsx` — 모든 캐릭터 표시. `src/assets/characters/{npc}_{face}.png`를 넣으면 자동 교체
 * `src/screens/` — S00 Intro, S01 Village, S02~S03 Cafe, S04~S06 Talk, S07 Report, S08 Quiz
-* `src/lib/` — IndexedDB(Dexie), 음성(브라우저 TTS, M2에서 Azure로 교체)
+* `src/lib/` — IndexedDB(Dexie), 음성(`azure.ts`: 토큰·TTS·음성 인식, `audio.ts`: 재생·대체 음성)
+* `server/`, `api/` — Azure 토큰 발급 (키는 서버에만). 로컬은 `vite.config.ts`가 같은 코드를 `/api`로 제공
 * `src/store.ts` — 앱 상태(Zustand) + 로컬 저장
 
 ## 준비물 (M2 이후 필요)

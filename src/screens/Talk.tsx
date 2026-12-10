@@ -6,6 +6,7 @@ import Character from '../components/Character';
 import { Mark, MicIcon, SpeakerIcon, Waves } from '../components/icons';
 import { useSpeech } from '../lib/useSpeech';
 import { mmss, uid, wait } from '../lib/util';
+import { startListening, type Listening } from '../lib/azure';
 import { MAX_TRIES, PASS_SCORE } from '../data/places';
 
 type MicState = 'off' | 'ready' | 'listening';
@@ -40,6 +41,12 @@ export default function Talk() {
   const [overlay, setOverlay] = useState<null | { kind: 'corr' | 'rep'; issue: Issue; pron?: ScriptedPronunciation }>(null);
   const [confirmEnd, setConfirmEnd] = useState(false);
 
+  const speech = useStore((s) => s.speech);
+  const readyLabel = speech === 'azure' ? '누르고 있는 동안 말하기' : '누르고 있는 동안 말하기 · 연습 모드(정해진 대사)';
+  const [partial, setPartial] = useState('');
+  const readyLabelRef = useRef(readyLabel);
+  readyLabelRef.current = readyLabel;
+  const listening = useRef<Promise<Listening | undefined>>();
   const step = useRef(0);
   const holdStart = useRef(0);
   const finished = useRef(false);
@@ -67,7 +74,10 @@ export default function Talk() {
 
   useEffect(() => {
     logRef.current?.scrollTo({ top: 1e6, behavior: 'smooth' });
-  }, [log]);
+  }, [log, partial]);
+
+  // 녹음 중에 화면을 벗어나면 마이크 닫기
+  useEffect(() => () => void listening.current?.then((l) => l?.cancel()), []);
 
   const push = (item: Omit<LogItem, 'id'>) => {
     const id = uid();
@@ -112,7 +122,7 @@ export default function Talk() {
     if (!alive.current || finished.current) return;
     setFace('base');
     setMic('ready');
-    setLabel('누르고 있는 동안 말하기');
+    setLabel(readyLabelRef.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [finish, npc.id, say, script]);
 
@@ -121,15 +131,20 @@ export default function Talk() {
     return () => clearTimeout(t);
   }, [runNpc]);
 
-  /** 마이크에서 손을 뗐을 때: M1은 스크립트의 내 대사를 인식 결과로 사용 */
-  const handleUtterance = async () => {
+  /**
+   * 내 발화 처리. heard = 실제 음성 인식 결과(Azure).
+   * 인식 결과가 없으면(Azure 미연결) 스크립트의 내 대사를 쓴다.
+   * M2까지는 첨삭·사소한 실수 판단이 스크립트 기준이고, M3에서 Claude 판정으로 바뀐다.
+   */
+  const handleUtterance = async (heard?: string) => {
     const st = script[step.current];
     if (!st || st.speaker !== 'me') return;
     step.current += 1;
     setMic('off');
     setLabel('');
-    const bubbleId = push({ speaker: 'me', text: st.text });
-    session.current.turns.push({ speaker: 'me', text: st.text });
+    const said = heard || st.text;
+    const bubbleId = push({ speaker: 'me', text: said });
+    session.current.turns.push({ speaker: 'me', text: said });
 
     if (st.minor) {
       const item: ReviewItem = {
@@ -161,18 +176,36 @@ export default function Talk() {
     if (mic !== 'ready') return;
     if ('pointerId' in e) (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
     holdStart.current = Date.now();
+    stop(); // 다시 듣기 재생 중이면 끊기
     setMic('listening');
     setLabel('듣고 있어요… 손을 떼면 전송');
+    listening.current = startListening((t) => alive.current && setPartial(t));
   };
-  const micUp = () => {
+  const micUp = async () => {
     if (mic !== 'listening') return;
+    const pending = listening.current;
+    listening.current = undefined;
     if (Date.now() - holdStart.current < MIN_HOLD_MS) {
+      void pending?.then((l) => l?.cancel());
+      setPartial('');
       setMic('ready');
-      setLabel('누르고 있는 동안 말하기');
+      setLabel(readyLabel);
       showToast('버튼을 누른 채로 말해주세요');
       return;
     }
-    void handleUtterance();
+    setMic('off');
+    setLabel('알아듣는 중…');
+    const l = await pending;
+    const heard = l ? await l.stop() : undefined;
+    if (!alive.current) return;
+    setPartial('');
+    if (l && !heard) {
+      setMic('ready');
+      setLabel(readyLabel);
+      showToast('잘 못 들었어요. 다시 말해주세요');
+      return;
+    }
+    void handleUtterance(heard);
   };
 
   const backFromOverlay = () => {
@@ -240,6 +273,11 @@ export default function Talk() {
               )}
             </div>
           ),
+        )}
+        {partial && (
+          <div className="b bm" style={{ opacity: 0.6 }}>
+            {partial}
+          </div>
         )}
       </div>
 

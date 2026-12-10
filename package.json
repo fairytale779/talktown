@@ -5,18 +5,22 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host",
+    "dev:https": "vite --host --mode https",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host"
   },
   "dependencies": {
     "dexie": "4.0.8",
+    "microsoft-cognitiveservices-speech-sdk": "1.53.0",
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "zustand": "4.5.5"
   },
   "devDependencies": {
+    "@types/node": "20.14.10",
     "@types/react": "18.3.3",
     "@types/react-dom": "18.3.0",
+    "@vitejs/plugin-basic-ssl": "1.2.0",
     "@vitejs/plugin-react": "4.2.1",
     "typescript": "5.4.5",
     "vite": "4.5.3"

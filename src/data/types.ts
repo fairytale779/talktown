@@ -73,8 +73,13 @@ export interface VoiceConfig {
   /** 브라우저 기본 TTS용 (M1) */
   pitch: number;
   rate: number;
-  /** Azure Neural TTS 음성 이름 (M2에서 사용) */
-  azureVoice?: string;
+  /** Azure Neural TTS (M2) */
+  azure?: {
+    voice: string; // 영어 음성. Multilingual 음성이면 한국어도 같은 목소리로 읽음
+    koVoice?: string; // 한국어 전용 음성을 따로 쓸 때 (예: 아이 목소리)
+    pitch?: string; // SSML prosody, 예: '-8%'
+    rate?: string; // 예: '+12%'
+  };
 }
 
 export interface Topic {

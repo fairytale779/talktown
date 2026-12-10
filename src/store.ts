@@ -4,6 +4,7 @@ import { DEFAULT_PROFILE, db, loadAll, persist } from './lib/db';
 import { affinityFromTalks, GRADUATE_STREAK } from './data/places';
 import { localDate, yesterday } from './lib/util';
 import { setMuted } from './lib/audio';
+import type { SpeechStatus } from './lib/azure';
 
 export type Screen = 'intro' | 'village' | 'cafe' | 'talk' | 'report' | 'quiz';
 
@@ -25,6 +26,7 @@ interface State {
   quizBack: Screen; // 퀴즈 닫으면 돌아갈 화면
   toast: { text: string; key: number } | null;
   greet: boolean; // 인트로 직후 카페에서 인사할지
+  speech: SpeechStatus; // Azure 연결 상태 (off면 M1 방식으로 대체)
 
   init: () => Promise<void>;
   go: (s: Screen) => void;
@@ -50,6 +52,7 @@ export const useStore = create<State>((set, get) => ({
   quizBack: 'cafe',
   toast: null,
   greet: false,
+  speech: 'unknown',
 
   init: async () => {
     let data;

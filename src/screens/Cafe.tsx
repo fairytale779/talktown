@@ -6,6 +6,7 @@ import { CloseIcon, Hearts, SpeakerIcon, Stars } from '../components/icons';
 import { useSpeech } from '../lib/useSpeech';
 import { talksToNext } from '../data/places';
 import { unlockAudio } from '../lib/audio';
+import { ensureMicPermission } from '../lib/azure';
 import { wait } from '../lib/util';
 
 /** S02 카페 + S03 NPC 정보 팝업 */
@@ -110,6 +111,20 @@ function NpcSheet({ id, onClose }: { id: string; onClose: () => void }) {
   const firstOpen = npc.topics.find((t) => t.minAffinity <= affinity);
   const [topic, setTopic] = useState(firstOpen?.id ?? '');
   const left = talksToNext(talks);
+  const speech = useStore((s) => s.speech);
+  const showToast = useStore((s) => s.showToast);
+  const [asking, setAsking] = useState(false);
+
+  // 실제 음성 인식을 쓸 때만 마이크 권한 요청 (Azure 미연결이면 스크립트 대화로 바로 시작)
+  const go = async () => {
+    if (speech === 'azure') {
+      setAsking(true);
+      const ok = await ensureMicPermission();
+      setAsking(false);
+      if (!ok) return showToast('마이크 권한을 허용해야 대화할 수 있어요');
+    }
+    startTalk(id, topic);
+  };
 
   return (
     <div className="sheetbg" onClick={(e) => e.target === e.currentTarget && onClose()}>
@@ -161,8 +176,8 @@ function NpcSheet({ id, onClose }: { id: string; onClose: () => void }) {
             );
           })}
         </div>
-        <button className="btn pri" disabled={!topic} onClick={() => startTalk(id, topic)}>
-          말 걸기
+        <button className="btn pri" disabled={!topic || asking} onClick={go}>
+          {asking ? '마이크 권한 확인 중…' : '말 걸기'}
         </button>
       </div>
     </div>

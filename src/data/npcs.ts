@@ -17,7 +17,7 @@ export const NPCS: NpcDef[] = [
     ],
     stars: 1,
     look: { hair: '#F2C27B', shirt: '#7FE0C8', pony: true },
-    voice: { pitch: 1.3, rate: 1 },
+    voice: { pitch: 1.3, rate: 1, azure: { voice: 'en-US-AvaMultilingualNeural', pitch: '+4%' } },
     topics: [
       { id: 'order', title: '커피 주문하기', minAffinity: 0 },
       { id: 'weather', title: '오늘 날씨 스몰토크', minAffinity: 0 },
@@ -91,7 +91,7 @@ export const NPCS: NpcDef[] = [
     ],
     stars: 2,
     look: { hair: '#2A2D36', shirt: '#5C6377', brow: true, flat: true },
-    voice: { pitch: 0.75, rate: 1.15 },
+    voice: { pitch: 0.75, rate: 1.15, azure: { voice: 'en-US-AndrewMultilingualNeural', pitch: '-8%', rate: '+12%' } },
     topics: [
       { id: 'seat', title: '자리 물어보기', minAffinity: 0 },
       { id: 'noise', title: '카페 소음에 대해', minAffinity: 0 },
@@ -145,7 +145,7 @@ export const NPCS: NpcDef[] = [
     ],
     stars: 1,
     look: { hair: '#8A5A44', shirt: '#FFB3C1', pigtails: true, kid: true },
-    voice: { pitch: 1.7, rate: 0.95 },
+    voice: { pitch: 1.7, rate: 0.95, azure: { voice: 'en-US-AnaNeural', koVoice: 'ko-KR-SeoHyeonNeural', rate: '-8%' } },
     topics: [
       { id: 'drink', title: '좋아하는 음료 이야기', minAffinity: 0 },
       { id: 'today', title: '오늘 뭐 했는지', minAffinity: 0 },
@@ -189,7 +189,7 @@ export const NPCS: NpcDef[] = [
     ],
     stars: 1,
     look: { kind: 'otter' },
-    voice: { pitch: 1.5, rate: 0.85 },
+    voice: { pitch: 1.5, rate: 0.85, azure: { voice: 'en-US-EmmaMultilingualNeural', pitch: '+15%', rate: '-15%' } },
     topics: [],
     persona: {
       personality: '순하고 착함',
@@ -211,7 +211,7 @@ export const NPCS: NpcDef[] = [
     ],
     stars: 2,
     look: { hair: '#4A3B33', shirt: '#8EA2FF' },
-    voice: { pitch: 0.9, rate: 1 },
+    voice: { pitch: 0.9, rate: 1, azure: { voice: 'en-US-BrianMultilingualNeural' } },
     topics: [{ id: 'week', title: '이번 주 이야기', minAffinity: 0 }],
     persona: {
       personality: '차분하고 예의 바름',
@@ -233,7 +233,7 @@ export const NPCS: NpcDef[] = [
     ],
     stars: 2,
     look: { hair: '#1F1A17', shirt: '#F2C27B', pony: true },
-    voice: { pitch: 1.2, rate: 1.15 },
+    voice: { pitch: 1.2, rate: 1.15, azure: { voice: 'en-US-EmmaMultilingualNeural', rate: '+12%' } },
     topics: [{ id: 'trip', title: '여행 일정 이야기', minAffinity: 0 }],
     persona: {
       personality: '수다스러움',
@@ -255,7 +255,7 @@ export const NPCS: NpcDef[] = [
     ],
     stars: 3,
     look: { hair: '#9AA0B2', shirt: '#2C3142', brow: true, flat: true },
-    voice: { pitch: 0.7, rate: 1 },
+    voice: { pitch: 0.7, rate: 1, azure: { voice: 'en-US-DavisNeural', koVoice: 'ko-KR-InJoonNeural', pitch: '-6%' } },
     topics: [{ id: 'intro', title: '자기소개', minAffinity: 0 }],
     persona: {
       personality: '까칠하고 단호함',

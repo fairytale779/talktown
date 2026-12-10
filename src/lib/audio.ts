@@ -1,6 +1,7 @@
 import { NPC_BY_ID } from '../data/npcs';
+import { synthesize } from './azure';
 
-// M1: 브라우저 기본 TTS. M2에서 Azure Neural TTS로 교체 (같은 speak() 인터페이스 유지).
+// NPC 음성: Azure Neural TTS(NPC별 목소리)를 우선 쓰고, 못 쓰면 브라우저 기본 TTS로 대체.
 
 export type Lang = 'en-US' | 'ko-KR';
 
@@ -75,6 +76,8 @@ function pickVoice(lang: Lang) {
 }
 
 export function cancelSpeech() {
+  playId++;
+  stopSource();
   try {
     speechSynthesis.cancel();
   } catch {
@@ -86,7 +89,68 @@ export function cancelSpeech() {
  * NPC 목소리로 말하기. 끝나면 resolve.
  * 소리를 끈 상태거나 TTS가 없으면 글자 수에 비례한 시간만큼 기다린다(입 모양 애니메이션용).
  */
-export function speak(text: string, lang: Lang, npcId: string): Promise<void> {
+export async function speak(text: string, lang: Lang, npcId: string): Promise<void> {
+  const id = ++playId;
+  stopSource();
+  const az = NPC_BY_ID[npcId]?.voice.azure;
+  if (!muted && az) {
+    const data = await synthesize(text.replace(/~/g, ''), lang, az);
+    if (id !== playId) return; // 합성 중에 취소됨
+    if (data && (await playMp3(data, id))) return;
+  }
+  if (id !== playId) return;
+  return browserSpeak(text, lang, npcId);
+}
+
+/* ---------- Azure 음성 재생 (AudioContext) ---------- */
+
+let playId = 0;
+let source: AudioBufferSourceNode | undefined;
+let sourceDone: (() => void) | undefined;
+
+function stopSource() {
+  try {
+    source?.stop();
+  } catch {
+    /* noop */
+  }
+  source = undefined;
+  sourceDone?.();
+  sourceDone = undefined;
+}
+
+/** mp3 재생. 끝까지 재생(또는 취소)되면 true, 재생 자체가 안 되면 false */
+async function playMp3(data: ArrayBuffer, id: number): Promise<boolean> {
+  const c = getCtx();
+  if (!c) return false;
+  try {
+    if (c.state === 'suspended') await c.resume();
+    const buf = await c.decodeAudioData(data.slice(0));
+    if (id !== playId) return true;
+    return await new Promise<boolean>((resolve) => {
+      const s = c.createBufferSource();
+      s.buffer = buf;
+      s.connect(c.destination);
+      source = s;
+      sourceDone = () => resolve(true);
+      s.onended = () => {
+        if (source === s) {
+          source = undefined;
+          sourceDone = undefined;
+        }
+        resolve(true);
+      };
+      s.start();
+    });
+  } catch (e) {
+    console.warn('[tts] 재생 실패', e);
+    return false;
+  }
+}
+
+/* ---------- 브라우저 기본 TTS (Azure를 못 쓸 때) ---------- */
+
+function browserSpeak(text: string, lang: Lang, npcId: string): Promise<void> {
   return new Promise((resolve) => {
     const clean = text.replace(/~/g, '');
     const ms = Math.max(1100, clean.length * (lang === 'ko-KR' ? 110 : 62));
