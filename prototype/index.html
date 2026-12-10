@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Talk Town 프로토타입</title>
+<meta name="claude:search" content="영어 회화 연습 앱의 클릭형 프로토타입. 카페 문을 열고 들어가 캐릭터를 골라 대화하고, 틀린 표현은 한국어로 첨삭받고 따라 말한 뒤 리포트와 복습 퀴즈로 이어진다. 블랙 배경에 라벤더블루와 민트 포인트, 둥근 2D 캐릭터의 모바일 앱 목업.">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cute, calm, cool-toned mobile app
+   IDEA: a cozy night cafe you walk into and chat with regulars
+   PICTURE: the phone app itself, full screen
+   COLOUR+TYPE: black/navy ground, lavender-blue accent, mint good, cool pink fix; Nunito + Noto Sans KR
+   LAYOUT: one 430px phone column, centered on wide screens */
+:root{color-scheme:dark;--bg:#121318;--c1:#1C1E26;--c2:#262935;--c3:#20243A;--ink:#F2F4F8;--sub:#9AA0B2;--ac:#8EA2FF;--acd:#0E1020;--mint:#7FE0C8;--pink:#FF8FA3}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#08090C}
+body{color:var(--ink);font:15px/1.5 'Noto Sans KR',sans-serif;display:flex;justify-content:center;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+button:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+.en{font-family:'Nunito',sans-serif;font-weight:800}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{position:relative;width:100%;max-width:430px;height:100dvh;background:var(--bg);overflow:hidden}
+@media(min-width:520px){#app{height:min(900px,96dvh);margin-top:2dvh;border-radius:36px;border:8px solid #000}}
+.scr{position:absolute;inset:0;display:none;flex-direction:column;padding:20px 16px 20px}
+.scr.on{display:flex;animation:fade .35s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.pill{background:var(--c1);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700}
+.btn{height:54px;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:700;width:100%}
+.pri{background:var(--ac);color:var(--acd)}.sec{background:var(--c2)}
+.btn:disabled{opacity:.4}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px}
+.ic{width:38px;height:38px;border-radius:50%;background:var(--c1);display:flex;align-items:center;justify-content:center}
+.toast{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);background:var(--c2);padding:10px 16px;border-radius:14px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap;z-index:50}
+.toast.on{opacity:1}
+.m2{opacity:0}
+.speaking .m1{animation:m1 .32s infinite alternate}.speaking .m2{animation:m2 .32s infinite alternate}
+@keyframes m1{to{opacity:0}}@keyframes m2{to{opacity:1}}
+.bob{animation:bob 2.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-3px)}}
+</style>
+<div id="app">
+
+<style>
+#intro{background:#0E1020;align-items:center;justify-content:center;cursor:pointer}
+.shop{position:relative;width:280px;display:flex;flex-direction:column;align-items:center;transition:transform 1s ease-in,opacity .4s .8s}
+.sign{font-size:20px;color:var(--mint);background:var(--c1);border:2px solid var(--mint);border-radius:999px;padding:4px 22px;margin-bottom:-15px;z-index:2}
+.awn{width:100%;height:40px;border-radius:14px 14px 0 0;overflow:hidden;display:flex}
+.awn i{flex:1}.awn i:nth-child(odd){background:var(--ac)}.awn i:nth-child(even){background:#E8ECFF}
+.wall{width:100%;height:330px;background:var(--c3);display:flex;align-items:flex-end;justify-content:space-between;padding:0 18px}
+.win{width:52px;height:70px;border-radius:12px;background:#B9C3FF;opacity:.5;margin-bottom:150px}
+.door{position:relative;width:128px;height:196px;border-radius:64px 64px 0 0;background:#B9C3FF;overflow:hidden}
+.door i{position:absolute;top:0;bottom:0;width:50%;background:#2C3142;transition:transform .7s ease}
+.door i:first-child{left:0;transform-origin:left}.door i:last-child{right:0;transform-origin:right}
+.door i::after{content:'';position:absolute;top:96px;width:6px;height:18px;border-radius:3px;background:var(--ac)}
+.door i:first-child::after{right:8px}.door i:last-child::after{left:8px}
+.open .door i:first-child{transform:scaleX(.2)}.open .door i:last-child{transform:scaleX(.2)}
+.bell{display:flex;align-items:center;gap:6px;color:#F2C27B;font-weight:700;margin-bottom:8px}
+.ring .bell svg{animation:ring .18s 5 alternate}@keyframes ring{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+.ding{opacity:0;transition:opacity .2s}.ring .ding{opacity:1}
+.zoom .shop{transform:scale(3.4) translateY(40px);opacity:0}
+.ground{width:320px;height:14px;border-radius:7px;background:#1A1D2A}
+.hint{position:absolute;bottom:52px;color:var(--sub);font-size:13px;animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.35}}
+</style>
+<section id="intro" class="scr on" aria-label="카페 입장">
+<div class="shop" id="shop">
+<span class="sign en">Cafe</span>
+<div class="awn"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="wall"><span class="win"></span>
+<div style="display:flex;flex-direction:column;align-items:center">
+<div class="bell"><svg width="26" height="28" viewBox="0 0 26 28" aria-hidden="true"><path d="M13 3c-5 0-8 4-8 9v6l-3 4h22l-3-4v-6c0-5-3-9-8-9z" fill="#F2C27B"/><circle cx="13" cy="25" r="3" fill="#F2C27B"/></svg><span class="ding">띠링~</span></div>
+<div class="door"><i></i><i></i></div>
+</div><span class="win"></span></div>
+<div class="ground"></div>
+</div>
+<span class="hint">문을 눌러 들어가기</span>
+</section>
+
+<style>
+.scene{flex:1;margin:14px 0;background:#1A1D2A;border-radius:24px;padding:18px 12px;display:flex;flex-direction:column;justify-content:space-between}
+.npc{display:flex;flex-direction:column;align-items:center;gap:4px;position:relative}
+.tag{background:var(--c2);font-size:11px;padding:4px 10px;border-radius:999px;display:flex;gap:6px;align-items:center;white-space:nowrap}
+.hz{color:var(--pink);letter-spacing:1px}.hz s{color:#4A4F5E;text-decoration:none}
+.new{font-size:10px;background:var(--mint);color:var(--acd);padding:2px 8px;border-radius:999px}
+.ctr{width:100%;height:24px;border-radius:10px;background:#2C3142;margin-top:-8px}
+.tb{width:84px;height:14px;border-radius:999px;background:#2C3142}
+.say{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:var(--ac);color:var(--acd);font-size:12px;font-weight:700;padding:6px 10px;border-radius:12px;white-space:nowrap;margin-bottom:4px;opacity:0;transition:opacity .3s}
+.say.on{opacity:1}
+.sheetbg{position:absolute;inset:0;background:rgba(0,0,0,.6);display:none;z-index:20;align-items:flex-end}
+.sheetbg.on{display:flex}
+.sheet{width:100%;background:var(--c1);border-radius:26px 26px 0 0;padding:14px 20px 22px;display:flex;flex-direction:column;gap:14px;animation:up .3s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.kv{display:grid;grid-template-columns:62px 1fr;gap:6px 10px;font-size:13px;background:var(--c2);border-radius:14px;padding:12px 14px}
+.kv b{font-weight:400;color:var(--sub)}
+.opt{display:flex;align-items:center;gap:10px;background:var(--c2);border:2px solid transparent;border-radius:12px;padding:10px 12px;font-size:13px;width:100%;text-align:left}
+.opt.sel{border-color:var(--ac);background:#252B47}.opt:disabled{color:#6B7080}
+.rd{width:16px;height:16px;border-radius:50%;border:2px solid #4A4F5E;flex:none}.opt.sel .rd{border:5px solid var(--ac)}
+</style>
+<section id="cafe" class="scr" aria-label="카페">
+<div class="top">
+<button class="pill" id="toVillage">← 마을</button>
+<div style="flex:1"><div style="font-weight:700">카페</div><div style="font-size:12px;color:var(--sub)">커피 한 잔과 가벼운 대화</div></div>
+<button class="ic" id="snd1" aria-label="소리 켜고 끄기"></button>
+</div>
+<div class="scene">
+<div style="display:flex;flex-direction:column;align-items:center">
+<button class="npc" data-n="emma"><span class="say" id="emmaSay">Hey, welcome in!</span><span class="tag">Emma <span class="hz" data-h="emma"></span></span><span class="bob" id="avEmma"></span></button>
+<div class="ctr"></div>
+</div>
+<div style="display:flex;justify-content:space-around;align-items:flex-end">
+<button class="npc" data-n="ryan"><span class="new" data-new="ryan">NEW</span><span class="tag">Ryan <span class="hz" data-h="ryan"></span></span><span id="avRyan"></span><span class="tb"></span></button>
+<button class="npc" data-n="lily"><span class="new" data-new="lily">NEW</span><span class="tag">Lily <span class="hz" data-h="lily"></span></span><span class="bob" id="avLily"></span><span class="tb"></span></button>
+</div>
+<div style="display:flex;justify-content:center" id="avMe"></div>
+</div>
+<div style="background:var(--c2);border-radius:14px;padding:12px;text-align:center;font-size:13px">대화하고 싶은 캐릭터를 눌러보세요</div>
+<div class="sheetbg" id="sheetBg"><div class="sheet" role="dialog" aria-label="캐릭터 정보">
+<span style="align-self:center;width:40px;height:4px;border-radius:2px;background:#3A3E4C"></span>
+<div style="display:flex;justify-content:space-between;align-items:flex-start">
+<div style="display:flex;gap:14px;align-items:center"><div id="shAv" style="width:80px;height:80px;border-radius:24px;background:var(--c3);display:flex;align-items:center;justify-content:center"></div>
+<div><div class="en" id="shName" style="font-size:22px"></div><div id="shRole" style="font-size:12px;color:var(--sub)"></div></div></div>
+<button class="ic" id="shClose" aria-label="닫기" style="background:var(--c2)">✕</button>
+</div>
+<div class="kv" id="shKv"></div>
+<div id="shTopics" style="display:flex;flex-direction:column;gap:8px"></div>
+<button class="btn pri" id="talkGo">말 걸기</button>
+</div></div>
+</section>
+
+<style>
+.stage{height:200px;border-radius:24px;background:#1A1D2A;display:flex;align-items:center;justify-content:center;margin:12px 0;flex:none;position:relative}
+.halo{width:168px;height:168px;border-radius:50%;background:var(--c3);display:flex;align-items:center;justify-content:center}
+.log{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:4px 2px 8px}
+.b{max-width:82%;padding:11px 14px;font-size:14px;line-height:1.5;animation:fade .3s}
+.bn{align-self:flex-start;background:var(--c1);border-radius:18px 18px 18px 6px}
+.bm{align-self:flex-end;background:var(--ac);color:var(--acd);border-radius:18px 18px 6px 18px}
+.who{font-size:11px;color:var(--mint);display:block;margin-bottom:3px}
+.chip{display:inline-block;margin-top:6px;font-size:11px;background:var(--acd);color:var(--mint);padding:2px 8px;border-radius:999px}
+.mic{width:76px;height:76px;border-radius:50%;background:var(--ac);box-shadow:0 0 0 10px #252B47;display:flex;align-items:center;justify-content:center;transition:transform .15s}
+.mic:disabled{opacity:.35}.mic.lis{animation:pulse .8s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 16px #252B47}}
+.micwrap{display:flex;flex-direction:column;align-items:center;gap:12px;padding-top:6px}
+.wv{display:flex;gap:4px;height:22px;align-items:center;opacity:0}.wv.on{opacity:1}
+.wv i{width:4px;height:8px;border-radius:2px;background:var(--ac);animation:wv .5s infinite alternate}
+.wv i:nth-child(2){animation-delay:.1s}.wv i:nth-child(3){animation-delay:.2s}.wv i:nth-child(4){animation-delay:.3s}.wv i:nth-child(5){animation-delay:.15s}
+@keyframes wv{to{height:22px}}
+.ml{font-size:12px;color:var(--sub)}
+.tg{width:32px;height:18px;border-radius:9px;background:var(--ac);padding:2px;display:flex;justify-content:flex-end;transition:.2s}.tg i{width:14px;height:14px;border-radius:50%;background:#fff}
+.tg.off{background:#3A3E4C;justify-content:flex-start}
+.ov{position:absolute;inset:0;background:var(--bg);display:none;flex-direction:column;padding:20px 16px;gap:12px;z-index:30}
+.ov.on{display:flex;animation:fade .3s}
+.card{background:var(--c1);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:5px}
+.lb{font-size:11px;color:var(--sub)}
+.bad{background:#3A2230;color:var(--pink);text-decoration:line-through;padding:1px 4px;border-radius:4px}
+.good{background:#173A35;color:var(--mint);text-decoration:underline;text-underline-offset:3px;padding:1px 4px;border-radius:4px}
+.w{font-family:'Nunito',sans-serif;font-weight:800;font-size:20px;padding:1px 3px}
+.lo{background:#3A2230;color:var(--pink);border-radius:4px;text-decoration:underline dotted;text-underline-offset:4px}
+.sc{display:grid;grid-template-columns:50px 1fr 30px;gap:10px;align-items:center;font-size:12px;color:var(--sub)}
+.bar{height:8px;border-radius:4px;background:#2C3142;overflow:hidden}.bar i{display:block;height:100%;background:var(--mint);border-radius:4px;transition:width .6s}
+.pp{width:10px;height:10px;border-radius:50%;background:#2C3142}.pp.on{background:var(--ac)}
+</style>
+<section id="talk" class="scr" aria-label="음성 대화">
+<div class="top">
+<button class="pill" id="endTalk">종료</button>
+<div style="text-align:center"><div id="tTitle" style="font-size:13px;font-weight:700"></div><div class="en" id="tTime" style="font-size:11px;color:var(--sub)">00:00</div></div>
+<button style="display:flex;gap:6px;align-items:center;font-size:12px;color:var(--sub)" id="subT" aria-label="자막 켜고 끄기">자막<span class="tg" id="subTg"><i></i></span></button>
+</div>
+<div class="stage"><div class="halo" id="tAv"></div></div>
+<div class="log" id="log" aria-live="polite"></div>
+<div class="micwrap"><div class="wv" id="wv"><i></i><i></i><i></i><i></i><i></i></div>
+<button class="mic" id="mic" aria-label="눌러서 말하기"><svg width="26" height="32" viewBox="0 0 30 36" aria-hidden="true"><rect x="9" y="2" width="12" height="20" rx="6" fill="#0E1020"/><path d="M4 16c0 6 5 11 11 11s11-5 11-11" stroke="#0E1020" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M15 27v6" stroke="#0E1020" stroke-width="3" stroke-linecap="round"/></svg></button>
+<span class="ml" id="ml">상대가 말하는 중…</span></div>
+
+<div class="ov" id="corr">
+<div style="display:flex;justify-content:center"><span class="pill" style="font-size:12px;color:var(--sub);font-weight:400">대화 일시정지</span></div>
+<div style="display:flex;justify-content:center"><div class="halo" style="width:140px;height:140px" id="cAv"></div></div>
+<span style="align-self:flex-start;font-size:13px;font-weight:700;background:#252B47;color:#B9C3FF;padding:6px 12px;border-radius:999px">잠깐! 이렇게 말해야 해</span>
+<div class="card"><span class="lb">내가 한 말</span><span id="cBad" style="font-size:14px"></span></div>
+<div class="card" style="background:#1A2A2A"><span class="lb">이렇게 말해봐</span><span id="cGood" style="font-size:15px;font-weight:700"></span></div>
+<div class="card" style="background:var(--c2)"><span class="en who" id="cWho"></span><span id="cKo" style="font-size:13px;line-height:1.6"></span></div>
+<div style="margin-top:auto;display:flex;gap:10px"><button class="btn sec" id="cReplay" style="flex:1">다시 듣기</button><button class="btn pri" id="cRepeat" style="flex:1.4">따라 말하기</button></div>
+</div>
+
+<div class="ov" id="rep">
+<div class="top"><span style="font-weight:700">따라 말하기</span><span style="display:flex;gap:8px;align-items:center;font-size:12px;color:var(--sub)">시도 <b id="rN">0</b> / 3<span style="display:flex;gap:4px" id="rPips"><i class="pp"></i><i class="pp"></i><i class="pp"></i></span></span></div>
+<div style="display:flex;justify-content:center"><div class="halo" style="width:110px;height:110px" id="rAv"></div></div>
+<div style="background:var(--c1);border-radius:18px;padding:18px 12px;display:flex;flex-wrap:wrap;justify-content:center;gap:3px" id="rWords"></div>
+<div class="card" style="gap:10px" id="rScore" hidden>
+<div class="sc"><span>발음</span><div class="bar"><i id="s1"></i></div><b class="en" id="s1n"></b></div>
+<div class="sc"><span>억양</span><div class="bar"><i id="s2"></i></div><b class="en" id="s2n"></b></div>
+<div class="sc"><span>유창성</span><div class="bar"><i id="s3"></i></div><b class="en" id="s3n"></b></div>
+</div>
+<div class="card" style="background:var(--c2)" id="rTip" hidden><span class="en who" id="rWho"></span><span id="rTipT" style="font-size:13px"></span></div>
+<div class="micwrap" style="margin-top:auto"><div class="wv" id="rWv"><i></i><i></i><i></i><i></i><i></i></div>
+<button class="mic" id="rMic" aria-label="따라 말하기 녹음"><svg width="26" height="32" viewBox="0 0 30 36" aria-hidden="true"><rect x="9" y="2" width="12" height="20" rx="6" fill="#0E1020"/><path d="M4 16c0 6 5 11 11 11s11-5 11-11" stroke="#0E1020" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M15 27v6" stroke="#0E1020" stroke-width="3" stroke-linecap="round"/></svg></button>
+<span class="ml" id="rMl">버튼을 누르고 따라 말해보세요</span></div>
+<button class="btn sec" id="rBack">대화로 돌아가기</button>
+</div>
+</section>
+
+<style>
+.sec2{background:var(--c1);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:7px}
+.sh{font-size:12px;font-weight:700;display:flex;justify-content:space-between}.sh span{color:var(--sub);font-weight:400}
+.it{font-size:12.5px;line-height:1.5;color:#C9CDD8}.it s{color:var(--pink)}.it b{color:var(--mint)}
+.wc{display:inline-flex;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700;color:var(--pink);background:#3A2230}
+.st{background:var(--c2);border-radius:12px;padding:8px 0;text-align:center}
+.empty{font-size:12px;color:var(--sub)}
+</style>
+<section id="report" class="scr" aria-label="피드백 리포트" style="gap:11px;overflow-y:auto">
+<div style="background:var(--c3);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;align-items:center;gap:10px"><span id="pAv"></span><div style="flex:1"><div style="font-weight:700">오늘의 대화</div><div id="pMeta" style="font-size:12px;color:var(--sub)"></div></div><span style="font-size:12px;color:var(--pink)">친밀도 +1 ♥</span></div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px" id="pStats"></div>
+</div>
+<div class="sec2"><div class="sh">즉시 첨삭한 표현<span id="pC1"></span></div><div id="pCorr"></div></div>
+<div class="sec2"><div class="sh">사소한 문법<span id="pC2"></span></div><div id="pMinor"></div></div>
+<div class="sec2"><div class="sh">발음 다시 볼 단어<span id="pC3"></span></div><div id="pPron" style="display:flex;gap:8px;flex-wrap:wrap"></div></div>
+<button class="btn pri" id="toQuiz" style="margin-top:auto;flex:none"></button>
+<button id="toCafe" style="align-self:center;font-size:13px;color:var(--sub);text-decoration:underline;padding:6px">카페로 돌아가기</button>
+</section>
+
+<style>
+.seg{flex:1;height:6px;border-radius:3px;background:#2C3142}.seg.on{background:var(--ac)}
+</style>
+<section id="quiz" class="scr" aria-label="복습 퀴즈" style="gap:14px">
+<div class="top"><button class="ic" id="qClose" aria-label="닫기">✕</button><div style="flex:1;display:flex;gap:4px" id="qSeg"></div><span class="en" id="qN" style="font-size:12px;color:var(--sub)"></span></div>
+<div style="display:flex;align-items:flex-end;gap:10px"><div class="halo" style="width:86px;height:86px;flex:none" id="qAv"></div><div id="qSay" style="background:var(--c2);border-radius:16px 16px 16px 4px;padding:10px 13px;font-size:13px;margin-bottom:14px"></div></div>
+<span id="qType" style="align-self:flex-start;font-size:12px;font-weight:700;background:#252B47;color:#B9C3FF;padding:6px 12px;border-radius:999px"></span>
+<div class="card" style="padding:16px 14px;gap:12px"><span id="qInst" style="font-size:13px;color:var(--sub)"></span>
+<div style="display:flex;align-items:center;gap:12px"><button class="ic" id="qPlay" aria-label="문제 듣기" style="background:var(--c2);flex:none">▶</button><span class="en" id="qQ" style="font-size:17px;line-height:1.4"></span></div>
+<div id="qA" class="it" hidden></div></div>
+<div class="card" style="flex-direction:row;justify-content:space-between;align-items:center"><span style="font-size:12px;color:var(--sub)">이 표현 연속 정답 <b id="qStreak" style="color:var(--ink)"></b></span><span style="display:flex;gap:5px" id="qDots"></span></div>
+<div class="micwrap" style="margin-top:auto"><div class="wv" id="qWv"><i></i><i></i><i></i><i></i><i></i></div>
+<button class="mic" id="qMic" aria-label="답변 녹음"><svg width="26" height="32" viewBox="0 0 30 36" aria-hidden="true"><rect x="9" y="2" width="12" height="20" rx="6" fill="#0E1020"/><path d="M4 16c0 6 5 11 11 11s11-5 11-11" stroke="#0E1020" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M15 27v6" stroke="#0E1020" stroke-width="3" stroke-linecap="round"/></svg></button>
+<span class="ml" id="qMl">눌러서 답하기</span></div>
+<button class="btn sec" id="qNext" hidden>다음 문제</button>
+</section>
+
+<div class="toast" id="toast"></div>
+<p style="position:absolute;bottom:4px;left:0;right:0;text-align:center;font-size:10px;color:#4A4F5E;margin:0;pointer-events:none">프로토타입 · 마이크 대신 미리 정해진 대사가 나와요</p>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const S={muted:false,subs:true,saved:[],npc:null,step:0,busy:false,sess:null,timer:null,sec:0};
+const CH={
+ emma:{name:'Emma',hair:'#F2C27B',shirt:'#7FE0C8',pony:1,pitch:1.3,rate:1,role:'여성 · 20대 · 바리스타',kv:[['성격','밝고 리액션이 큼'],['목소리','여성 · 밝은 톤'],['말 속도','보통'],['말투','감탄사 많은 친근한 구어체']],stars:1,hearts:2,
+  topics:['커피 주문하기','오늘 날씨 스몰토크'],
+  script:[
+   {t:'npc',x:'Hey, welcome in! Oh my gosh, I love your jacket! What can I get you?',f:'happy'},
+   {t:'me',x:'Can I get a iced vanilla latte?',minor:{w:'<s>a</s> iced vanilla latte',r:'<b>an</b> iced vanilla latte'}},
+   {t:'npc',x:'Ooh, great choice! What size would you like?',f:'base'},
+   {t:'me',x:'Large, please. And I want that you make it less sweet.',corr:{bad:'I want that you',rest:' make it less sweet.',good:'Could you',goodRest:' make it less sweet?',full:'Could you make it less sweet?',ko:"앗, 'I want that you'는 좀 어색해! 부탁할 땐 'Could you'라고 하면 자연스러워~",word:'less',tip:"'less'의 L 소리가 약했어. 혀끝을 윗니 뒤에 살짝 붙여봐!"}},
+   {t:'npc',x:'Totally! Less sweet, got it. Anything else for you?',f:'happy'},
+   {t:'me',x:'No, that\'s all. My friend recommend this place.',minor:{w:'My friend <s>recommend</s> this place',r:'My friend <b>recommended</b> this place'}},
+   {t:'end',x:'Aww, that\'s so sweet! Tell your friend I said hi. Here you go!',f:'happy'}]},
+ ryan:{name:'Ryan',hair:'#2A2D36',shirt:'#5C6377',brow:1,flat:1,pitch:.75,rate:1.15,role:'남성 · 30대 · 까칠한 손님',kv:[['성격','퉁명스럽고 말이 짧음'],['목소리','남성 · 낮은 톤'],['말 속도','빠름'],['말투','단답 위주, 가끔 비꼼']],stars:2,hearts:0,
+  topics:['자리 물어보기','카페 소음에 대해'],
+  script:[
+   {t:'npc',x:'...What. You need something?',f:'base'},
+   {t:'me',x:'Sorry. This seat is empty?',corr:{bad:'This seat is empty?',rest:'',good:'Is this seat taken?',goodRest:'',full:'Is this seat taken?',ko:"틀렸어. 자리 물어볼 땐 'Is this seat taken?'이라고 해. 다시.",word:'taken',tip:"'taken' 첫 소리 T를 더 세게. 다시 해."}},
+   {t:'npc',x:'No. It\'s not. Go ahead.',f:'base'},
+   {t:'me',x:'Thanks. I will be quiet.',},
+   {t:'end',x:'Good. ...Huh. Your English is not bad.',f:'happy'}]},
+ lily:{name:'Lily',hair:'#8A5A44',shirt:'#FFB3C1',pig:1,kid:1,pitch:1.7,rate:.95,role:'여자아이 · 7살',kv:[['성격','호기심 많고 질문 폭탄'],['목소리','아이 목소리'],['말 속도','느림'],['말투','쉬운 단어, "Why?" 반복']],stars:1,hearts:1,
+  topics:['좋아하는 음료 이야기','오늘 뭐 했는지'],
+  script:[
+   {t:'npc',x:'Hi! Why are you here? Do you like coffee?',f:'happy'},
+   {t:'me',x:'Yes, I like coffee very much.'},
+   {t:'npc',x:'Why? Coffee is bitter! I like hot chocolate!',f:'base'},
+   {t:'me',x:'Me too. Hot chocolate is more sweet.',minor:{w:'Hot chocolate is <s>more sweet</s>',r:'Hot chocolate is <b>sweeter</b>'}},
+   {t:'end',x:'Yay! We both like sweet things! We\'re friends now!',f:'happy'}]},
+};
+const MOUTH='<path d="M36 49q4 4 8 0" stroke="#14161C" stroke-width="2" fill="none" stroke-linecap="round"/>';
+function av(k,f,s){
+ if(k==='mochi')return mochi(f,s);
+ const c=k==='me'?{hair:'#2A2D36',shirt:'#8EA2FF'}:CH[k];let e,m,b='';
+ if(f==='happy'){e='<path d="M27 42q4-5 8 0M45 42q4-5 8 0" stroke="#14161C" stroke-width="2.4" fill="none" stroke-linecap="round"/>';m='<g class="m1"><path d="M34 48q6 8 12 0z" fill="#14161C"/></g><ellipse class="m2" cx="40" cy="50" rx="5" ry="4" fill="#14161C"/>'}
+ else if(f==='sad'){e='<circle cx="31" cy="43" r="3" fill="#14161C"/><circle cx="49" cy="43" r="3" fill="#14161C"/>';b='<path d="M26 36l8-3M54 36l-8-3" stroke="#14161C" stroke-width="2" stroke-linecap="round"/>';m='<path d="M35 53q5-5 10 0" stroke="#14161C" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="53" cy="49" rx="2" ry="3" fill="#8EA2FF"/>'}
+ else{e=c.kid?'<circle cx="31" cy="42" r="3.5" fill="#14161C"/><circle cx="49" cy="42" r="3.5" fill="#14161C"/>':'<circle cx="31" cy="41" r="3" fill="#14161C"/><circle cx="49" cy="41" r="3" fill="#14161C"/>';
+  if(c.brow)b='<path d="M27 35l8 2M53 35l-8 2" stroke="#14161C" stroke-width="2" stroke-linecap="round"/>';
+  m='<g class="m1">'+(c.flat?'<path d="M36 50h8" stroke="#14161C" stroke-width="2" stroke-linecap="round"/>':MOUTH)+'</g><ellipse class="m2" cx="40" cy="50" rx="3.5" ry="3" fill="#14161C"/>'}
+ const extra=(c.pony?'<circle cx="63" cy="28" r="8" fill="'+c.hair+'"/>':'')+(c.pig?'<circle cx="14" cy="36" r="8" fill="'+c.hair+'"/><circle cx="66" cy="36" r="8" fill="'+c.hair+'"/>':'');
+ const blush=c.flat&&f!=='happy'?'':'<ellipse cx="25" cy="48" rx="4" ry="2.5" fill="#FFB3C1"/><ellipse cx="55" cy="48" rx="4" ry="2.5" fill="#FFB3C1"/>';
+ return `<svg width="${s}" height="${s}" viewBox="0 0 80 80" aria-hidden="true">${extra}<ellipse cx="40" cy="70" rx="20" ry="12" fill="${c.shirt}"/><circle cx="40" cy="38" r="24" fill="#FFE2CF"/><path d="M16 38a24 24 0 0 1 48 0c-7-8-15-11-24-11s-17 3-24 11z" fill="${c.hair}"/>${b}${e}${blush}${m}</svg>`;
+}
+function mochi(f,s){
+ const e=f==='happy'?'<path d="M28 39q4-5 8 0M44 39q4-5 8 0" stroke="#14161C" stroke-width="2.4" fill="none" stroke-linecap="round"/>':f==='sad'?'<circle cx="32" cy="39" r="3" fill="#14161C"/><circle cx="48" cy="39" r="3" fill="#14161C"/><path d="M27 33l7-2M53 33l-7-2" stroke="#14161C" stroke-width="2" stroke-linecap="round"/>':'<circle cx="32" cy="38" r="3" fill="#14161C"/><circle cx="48" cy="38" r="3" fill="#14161C"/>';
+ const m=f==='sad'?'<path d="M36 51q4-3 8 0" stroke="#14161C" stroke-width="2" fill="none" stroke-linecap="round"/>':'<g class="m1"><path d="M36 49q4 3 8 0" stroke="#14161C" stroke-width="2" fill="none" stroke-linecap="round"/></g><ellipse class="m2" cx="40" cy="50" rx="3" ry="2.5" fill="#14161C"/>';
+ return `<svg width="${s}" height="${s}" viewBox="0 0 80 80" aria-hidden="true"><circle cx="20" cy="22" r="7" fill="#A47A5C"/><circle cx="60" cy="22" r="7" fill="#A47A5C"/><ellipse cx="40" cy="66" rx="24" ry="14" fill="#A47A5C"/><ellipse cx="40" cy="66" rx="14" ry="10" fill="#F1E2CF"/><circle cx="40" cy="38" r="25" fill="#A47A5C"/><ellipse cx="40" cy="45" rx="17" ry="13" fill="#F1E2CF"/>${e}<ellipse cx="40" cy="44" rx="4" ry="3" fill="#14161C"/>${m}<ellipse cx="26" cy="47" rx="4" ry="2.5" fill="#FFB3C1"/><ellipse cx="54" cy="47" rx="4" ry="2.5" fill="#FFB3C1"/><circle cx="40" cy="63" r="6" fill="#B9C3FF"/></svg>`;
+}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function show(id){document.querySelectorAll('.scr').forEach(x=>x.classList.toggle('on',x.id===id))}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800)}
+let AC;
+function chime(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(S.muted)return;[[1568,0],[2093,.13]].forEach(([fq,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=fq;g.gain.setValueAtTime(0,AC.currentTime+d);g.gain.linearRampToValueAtTime(.25,AC.currentTime+d+.01);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d+1.3);o.connect(g).connect(AC.destination);o.start(AC.currentTime+d);o.stop(AC.currentTime+d+1.4)})}catch(e){}}
+function voice(lang){try{const v=speechSynthesis.getVoices();return v.find(x=>x.lang.replace('_','-').startsWith(lang))||null}catch(e){return null}}
+function say(text,lang,who,el){
+ return new Promise(res=>{
+  const ms=Math.max(1100,text.length*(lang==='ko-KR'?110:62));
+  if(el)el.classList.add('speaking');
+  const done=()=>{if(el)el.classList.remove('speaking');clearTimeout(t);res()};
+  const t=setTimeout(done,ms+2500);
+  if(S.muted||!('speechSynthesis' in window)){setTimeout(done,ms);return}
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text.replace(/~/g,''));u.lang=lang;const v=voice(lang);if(v)u.voice=v;
+   const c=who==='mochi'?{pitch:1.5,rate:.85}:CH[who]||{pitch:1,rate:1};u.pitch=c.pitch;u.rate=lang==='ko-KR'?Math.min(c.rate,1.05):c.rate;u.onend=done;u.onerror=done;speechSynthesis.speak(u)}catch(e){setTimeout(done,ms)}
+ })}
+function hearts(n){return '♥'.repeat(n)+'<s>'+'♥'.repeat(5-n)+'</s>'}
+function sndIcon(){$('snd1').innerHTML=S.muted?'<svg width="18" height="18" viewBox="0 0 16 16"><path d="M2 6h3l4-3v10l-4-3H2z" fill="#9AA0B2"/><path d="M11 6l4 4M15 6l-4 4" stroke="#9AA0B2" stroke-width="1.5"/></svg>':'<svg width="18" height="18" viewBox="0 0 16 16"><path d="M2 6h3l4-3v10l-4-3H2z" fill="#F2F4F8"/><path d="M11 5c1.5 1.5 1.5 4.5 0 6" stroke="#F2F4F8" stroke-width="1.5" fill="none"/></svg>'}
+function drawCafe(){
+ $('avEmma').innerHTML=av('emma','base',80);$('avRyan').innerHTML=av('ryan','base',66);$('avLily').innerHTML=av('lily','base',58);$('avMe').innerHTML=av('me','base',54);
+ document.querySelectorAll('[data-h]').forEach(e=>e.innerHTML=hearts(CH[e.dataset.h].hearts));
+ document.querySelectorAll('[data-new]').forEach(e=>e.hidden=!!CH[e.dataset.new].met);
+}
+/* intro */
+let entered=false;
+$('intro').addEventListener('click',async()=>{
+ if(entered)return;entered=true;$('intro').querySelector('.hint').hidden=true;
+ try{speechSynthesis&&speechSynthesis.getVoices()}catch(e){}
+ const sh=$('shop');sh.classList.add('open','ring');chime();
+ await wait(1100);$('intro').classList.add('zoom');await wait(1000);
+ drawCafe();show('cafe');await wait(400);
+ const b=$('emmaSay');b.classList.add('on');await say('Hey, welcome in!','en-US','emma',$('avEmma'));await wait(800);b.classList.remove('on');
+});
+/* cafe */
+$('toVillage').onclick=()=>toast('프로토타입에선 카페만 열려 있어요');
+$('snd1').onclick=()=>{S.muted=!S.muted;if(S.muted)try{speechSynthesis.cancel()}catch(e){};sndIcon()};
+let pick=null,topic=0;
+document.querySelectorAll('.npc[data-n]').forEach(b=>b.onclick=()=>openSheet(b.dataset.n));
+function openSheet(k){pick=k;topic=0;const c=CH[k];
+ $('shAv').innerHTML=av(k,'base',70);$('shName').textContent=c.name;$('shRole').textContent=c.role;
+ $('shKv').innerHTML=c.kv.map(([a,b])=>`<b>${a}</b><span>${b}</span>`).join('')+`<b>난이도</b><span style="color:var(--ac)">${'★'.repeat(c.stars)}<span style="color:#3A3E4C">${'★'.repeat(3-c.stars)}</span></span><b>친밀도</b><span class="hz">${hearts(c.hearts)}</span>`;
+ drawTopics();$('sheetBg').classList.add('on')}
+function drawTopics(){const c=CH[pick];$('shTopics').innerHTML='<span style="font-size:13px;font-weight:700">대화 주제</span>'+c.topics.map((t,i)=>`<button class="opt${i===topic?' sel':''}" data-t="${i}"><span class="rd"></span>${t}</button>`).join('')+`<button class="opt" disabled><span class="rd"></span>${c.name}의 비밀 이야기 · 친밀도 3 필요</button>`;
+ $('shTopics').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{topic=+b.dataset.t;drawTopics()})}
+$('shClose').onclick=()=>$('sheetBg').classList.remove('on');
+$('sheetBg').onclick=e=>{if(e.target===$('sheetBg'))$('sheetBg').classList.remove('on')};
+$('talkGo').onclick=()=>{$('sheetBg').classList.remove('on');startTalk(pick)};
+/* talk */
+function face(f){const k=S.npc;$('tAv').innerHTML=av(k,f,140)}
+function startTalk(k){S.npc=k;S.step=0;S.sess={corr:[],minor:[],pron:[],start:Date.now()};CH[k].met=1;
+ $('tTitle').textContent=CH[k].name+' · '+CH[k].topics[topic];$('log').innerHTML='';face('base');show('talk');
+ S.sec=0;clearInterval(S.timer);S.timer=setInterval(()=>{S.sec++;$('tTime').textContent=String(S.sec/60|0).padStart(2,'0')+':'+String(S.sec%60).padStart(2,'0')},1000);
+ setTimeout(next,500)}
+function micState(on,label){$('mic').disabled=!on;$('ml').textContent=label}
+function bubble(cls,html){const d=document.createElement('div');d.className='b '+cls;d.innerHTML=html;$('log').appendChild(d);$('log').scrollTop=1e5;return d}
+function esc(t){return t.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+async function next(){
+ const st=CH[S.npc].script[S.step];if(!st||!$('talk').classList.contains('on'))return;
+ if(st.t==='npc'||st.t==='end'){micState(false,'상대가 말하는 중…');face(st.f);
+  bubble('bn',`<span class="en who">${CH[S.npc].name}</span><span class="tx">${S.subs?esc(st.x):'(음성만 재생 중)'}</span>`).dataset.x=st.x;
+  await say(st.x,'en-US',S.npc,$('tAv'));S.step++;
+  if(st.t==='end'){micState(false,'대화가 끝났어요');CH[S.npc].hearts=Math.min(5,CH[S.npc].hearts+1);await wait(1200);toReport();return}
+  face('base');micState(true,'눌러서 말하기')}
+}
+$('mic').onclick=async()=>{
+ const st=CH[S.npc].script[S.step];if(!st||st.t!=='me')return;
+ micState(false,'듣고 있어요…');$('mic').classList.add('lis');$('wv').classList.add('on');await wait(1400);$('mic').classList.remove('lis');$('wv').classList.remove('on');
+ const b=bubble('bm',esc(st.x));S.step++;
+ if(st.minor){S.sess.minor.push(st.minor);S.saved.push({type:'고쳐 말하기',q:st.minor.w.replace(/<\/?[sb]>/g,''),a:st.minor.r,inst:'이 문장의 문법을 고쳐서 말해봐.',streak:0});b.insertAdjacentHTML('beforeend','<br><span class="chip">리포트에 저장됨</span>');face('happy');await wait(500)}
+ if(st.corr){face('sad');micState(false,'');await wait(700);openCorr(st.corr);return}
+ next()};
+$('subT').onclick=()=>{S.subs=!S.subs;$('subTg').classList.toggle('off',!S.subs);$('log').querySelectorAll('.bn').forEach(b=>b.querySelector('.tx').textContent=S.subs?b.dataset.x:'(음성만 재생 중)')};
+$('endTalk').onclick=()=>{try{speechSynthesis.cancel()}catch(e){};toReport()};
+/* correction */
+let cur=null,tries=0;
+async function openCorr(c){cur=c;const k=S.npc;$('cAv').innerHTML=av(k,'sad',116);$('cBad').innerHTML=`<span class="bad">${esc(c.bad)}</span>${esc(c.rest)}`;$('cGood').innerHTML=`<span class="good">${esc(c.good)}</span>${esc(c.goodRest)}`;$('cWho').textContent=CH[k].name;$('cKo').textContent=c.ko;$('corr').classList.add('on');
+ S.sess.corr.push(c);S.saved.push({type:'고쳐 말하기',q:c.bad+c.rest,a:`<b>${esc(c.full)}</b>`,inst:'이 문장을 자연스럽게 고쳐서 말해봐.',streak:0});
+ await say(c.ko,'ko-KR',k,$('cAv'));await wait(250);await say(c.full,'en-US',k,$('cAv'))}
+$('cReplay').onclick=()=>say(cur.full,'en-US',S.npc,$('cAv'));
+$('cRepeat').onclick=()=>{try{speechSynthesis.cancel()}catch(e){};tries=0;$('rAv').innerHTML=av(S.npc,'base',92);$('rWords').innerHTML=cur.full.split(' ').map(w=>`<span class="w" data-w="${esc(w.replace(/\W/g,'').toLowerCase())}">${esc(w)}</span>`).join('');$('rScore').hidden=true;$('rTip').hidden=true;drawTries();$('rMic').disabled=false;$('rMl').textContent='버튼을 누르고 따라 말해보세요';$('rep').classList.add('on')};
+function drawTries(){$('rN').textContent=tries;$('rPips').querySelectorAll('.pp').forEach((p,i)=>p.classList.toggle('on',i<tries))}
+function scores(a,b,c){[[a,'s1'],[b,'s2'],[c,'s3']].forEach(([v,id])=>{$(id).style.width='0';$(id+'n').textContent=v;setTimeout(()=>$(id).style.width=v+'%',50)});$('rScore').hidden=false}
+$('rMic').onclick=async()=>{
+ $('rMic').disabled=true;$('rMl').textContent='듣고 있어요…';$('rMic').classList.add('lis');$('rWv').classList.add('on');await wait(1500);$('rMic').classList.remove('lis');$('rWv').classList.remove('on');
+ tries++;drawTries();const k=S.npc;
+ if(tries===1){scores(64,70,78);$('rWords').querySelector(`[data-w="${cur.word}"]`)?.classList.add('lo');$('rWho').textContent=CH[k].name;$('rTipT').textContent=cur.tip;$('rTip').hidden=false;$('rAv').innerHTML=av(k,'sad',92);$('rMl').textContent='한 번 더 해볼까요?';
+  await say(cur.tip,'ko-KR',k,$('rAv'));$('rAv').innerHTML=av(k,'base',92);$('rMic').disabled=false}
+ else{scores(88,82,91);$('rWords').querySelectorAll('.lo').forEach(e=>e.classList.remove('lo'));$('rTip').hidden=true;$('rAv').innerHTML=av(k,'happy',92);$('rMl').textContent='통과! 대화로 돌아가요';
+  await say(k==='ryan'?'Fine. That works.':'Perfect! You got it!','en-US',k,$('rAv'));await wait(500);backToTalk()}};
+function backToTalk(){try{speechSynthesis.cancel()}catch(e){};
+ if(tries<2&&cur&&!S.sess.pron.includes(cur.word)){S.sess.pron.push(cur.word);S.saved.push({type:'발음 재도전',q:cur.word,a:`<b>${esc(cur.word)}</b> 발음 통과!`,inst:'이 단어를 또박또박 발음해봐.',streak:0})}
+ $('rep').classList.remove('on');$('corr').classList.remove('on');face('base');setTimeout(next,400)}
+$('rBack').onclick=backToTalk;
+/* report */
+function toReport(){clearInterval(S.timer);$('corr').classList.remove('on');$('rep').classList.remove('on');const k=S.npc,s=S.sess;
+ $('pAv').innerHTML=av(k,'happy',46);$('pMeta').textContent=`${CH[k].name} · 카페 · ${S.sec/60|0}분 ${S.sec%60}초`;
+ $('pStats').innerHTML=[[s.corr.length,'즉시 첨삭'],[s.minor.length,'사소한 실수'],[s.pron.length,'발음']].map(([n,l])=>`<div class="st"><div class="en" style="font-size:17px">${n}</div><div style="font-size:11px;color:var(--sub)">${l}</div></div>`).join('');
+ $('pC1').textContent=s.corr.length;$('pC2').textContent=s.minor.length;$('pC3').textContent=s.pron.length;
+ $('pCorr').innerHTML=s.corr.map(c=>`<div class="it"><s>${esc(c.bad)}</s>${esc(c.rest)}<br>→ <b>${esc(c.good)}</b>${esc(c.goodRest)}</div>`).join('')||'<span class="empty">없음. 좋아요!</span>';
+ $('pMinor').innerHTML=s.minor.map(m=>`<div class="it">${m.w} → ${m.r}</div>`).join('')||'<span class="empty">없음</span>';
+ $('pPron').innerHTML=s.pron.map(w=>`<span class="wc">${esc(w)} · 64</span>`).join('')||'<span class="empty">없음</span>';
+ const n=S.saved.filter(x=>x.streak<3).length;$('toQuiz').innerHTML=`복습 퀴즈 풀기 <span class="en" style="font-size:12px;background:var(--acd);color:var(--ac);padding:2px 8px;border-radius:999px">${n}</span>`;$('toQuiz').disabled=!n;
+ show('report')}
+$('toCafe').onclick=()=>{drawCafe();show('cafe')};
+/* quiz */
+let Q=[],qi=0;
+$('toQuiz').onclick=()=>{Q=S.saved.filter(x=>x.streak<3).slice(0,10);qi=0;show('quiz');drawQ(true)};
+function drawQ(first){const it=Q[qi];$('qSeg').innerHTML=Q.map((_,i)=>`<i class="seg${i<=qi?' on':''}"></i>`).join('');$('qN').textContent=(qi+1)+'/'+Q.length;
+ $('qAv').innerHTML=mochi('base',74);$('qSay').textContent=first?'같이 복습하자~ 천천히 해도 돼~':'다음 거 해볼까~';$('qType').textContent=it.type;$('qInst').textContent=it.inst;$('qQ').textContent=it.q;$('qA').hidden=true;$('qNext').hidden=true;$('qMic').disabled=false;$('qMl').textContent='눌러서 답하기';dots(it);
+ say(first?'Let\'s review together~':'Next one~','en-US','mochi',$('qAv'))}
+function dots(it){$('qStreak').textContent=it.streak+' / 3';$('qDots').innerHTML=[0,1,2].map(i=>`<i class="pp" style="${i<it.streak?'background:var(--mint)':''}"></i>`).join('')}
+$('qPlay').onclick=()=>say(Q[qi].q,'en-US','mochi',$('qAv'));
+$('qMic').onclick=async()=>{const it=Q[qi];$('qMic').disabled=true;$('qMl').textContent='듣고 있어요…';$('qMic').classList.add('lis');$('qWv').classList.add('on');await wait(1400);$('qMic').classList.remove('lis');$('qWv').classList.remove('on');
+ it.streak++;dots(it);$('qA').innerHTML='정답: '+it.a;$('qA').hidden=false;$('qAv').innerHTML=mochi('happy',74);
+ $('qSay').textContent=it.streak>=3?'졸업이야! 이제 완전 내 거네~':'잘했어~ 맞았어!';$('qMl').textContent='정답!';
+ await say('Good job~','en-US','mochi',$('qAv'));
+ $('qNext').textContent=qi<Q.length-1?'다음 문제':'복습 끝내기';$('qNext').hidden=false};
+$('qNext').onclick=async()=>{if(qi<Q.length-1){qi++;drawQ(false)}else{$('qSay').textContent='오늘 복습 끝! 내일 또 하자~';$('qNext').hidden=true;$('qMl').textContent='';await say('See you tomorrow~','en-US','mochi',$('qAv'));drawCafe();show('cafe')}};
+$('qClose').onclick=()=>{try{speechSynthesis.cancel()}catch(e){};drawCafe();show('cafe')};
+sndIcon();
+try{speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
+}
+</script>
+</body>
+</html>
