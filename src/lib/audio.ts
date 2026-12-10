@@ -67,9 +67,12 @@ export function chime() {
   }
 }
 
+/** 기기 음성 중 가장 자연스러운 것: Natural/Neural/Online/Google/Premium 등이 붙은 음성을 우선 */
+const QUALITY = /natural|neural|online|google|premium|enhanced|siri/i;
 function pickVoice(lang: Lang) {
   try {
-    return speechSynthesis.getVoices().find((v) => v.lang.replace('_', '-').startsWith(lang)) ?? null;
+    const same = speechSynthesis.getVoices().filter((v) => v.lang.replace('_', '-').startsWith(lang));
+    return same.find((v) => QUALITY.test(v.name)) ?? same.find((v) => !v.localService) ?? same[0] ?? null;
   } catch {
     return null;
   }
@@ -173,8 +176,9 @@ function browserSpeak(text: string, lang: Lang, npcId: string): Promise<void> {
       const v = pickVoice(lang);
       if (v) u.voice = v;
       const cfg = NPC_BY_ID[npcId]?.voice ?? { pitch: 1, rate: 1 };
-      u.pitch = cfg.pitch;
-      u.rate = lang === 'ko-KR' ? Math.min(cfg.rate, 1.05) : cfg.rate;
+      // 한국어 설명은 알아듣기 쉬운 게 우선: 높낮이를 바꾸지 않고 살짝 천천히
+      u.pitch = lang === 'ko-KR' ? 1 : cfg.pitch;
+      u.rate = lang === 'ko-KR' ? 0.95 : cfg.rate;
       u.onend = done;
       u.onerror = done;
       speechSynthesis.speak(u);

@@ -76,7 +76,8 @@ export interface VoiceConfig {
   /** Azure Neural TTS (M2) */
   azure?: {
     voice: string; // 영어 음성. Multilingual 음성이면 한국어도 같은 목소리로 읽음
-    koVoice?: string; // 한국어 전용 음성을 따로 쓸 때 (예: 아이 목소리)
+    koVoice?: string; // 한국어 설명용 한국어 원어민 음성 (알아듣기 쉽게)
+    koRate?: string; // 한국어 설명 속도, 기본 '-5%'
     pitch?: string; // SSML prosody, 예: '-8%'
     rate?: string; // 예: '+12%'
   };

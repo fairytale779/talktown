@@ -34,6 +34,12 @@ npm run dev
 3. 폰(같은 와이파이): `npm run dev:https` → `https://192.168.0.150:5173`. 자체 서명 인증서라 "안전하지 않음" 경고가 나오면 "고급 → 계속"으로 들어간다.
 4. 키가 없거나 연결이 안 되면 자동으로 **연습 모드**(브라우저 기본 음성 + 정해진 내 대사)로 동작한다.
 
+### AI 대화 (Claude)
+
+* `.env.local`에 `ANTHROPIC_API_KEY`를 넣는다. 모델은 `server/chat.ts`의 `MODEL` (기본 `claude-opus-5-5`, effort `low`).
+* Azure 음성 인식 + Claude가 모두 연결돼야 **AI 모드**. 하나라도 없으면 연습 모드.
+* 로컬 PC가 Node 16이라 로컬 개발 서버에서만 `undici`로 fetch를 채운다 (Vercel은 Node 22라 불필요).
+
 ### 배포 (Vercel)
 
 * GitHub 저장소를 Vercel에 Import → Framework: Vite (자동 인식). `api/` 폴더가 서버리스 함수가 된다.
@@ -46,7 +52,7 @@ npm run dev
 * `src/components/Character.tsx` — 모든 캐릭터 표시. `src/assets/characters/{npc}_{face}.png`를 넣으면 자동 교체
 * `src/screens/` — S00 Intro, S01 Village, S02~S03 Cafe, S04~S06 Talk, S07 Report, S08 Quiz
 * `src/lib/` — IndexedDB(Dexie), 음성(`azure.ts`: 토큰·TTS·음성 인식, `audio.ts`: 재생·대체 음성)
-* `server/`, `api/` — Azure 토큰 발급 (키는 서버에만). 로컬은 `vite.config.ts`가 같은 코드를 `/api`로 제공
+* `server/`, `api/` — Azure 토큰 발급(`speechToken.ts`), Claude 대화·첨삭 판정(`chat.ts`). 키는 서버에만. 로컬은 `vite.config.ts`가 같은 코드를 `/api`로 제공
 * `src/store.ts` — 앱 상태(Zustand) + 로컬 저장
 
 ## 준비물 (M2 이후 필요)

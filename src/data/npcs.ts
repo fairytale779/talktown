@@ -17,7 +17,7 @@ export const NPCS: NpcDef[] = [
     ],
     stars: 1,
     look: { hair: '#F2C27B', shirt: '#7FE0C8', pony: true },
-    voice: { pitch: 1.3, rate: 1, azure: { voice: 'en-US-AvaMultilingualNeural', pitch: '+4%' } },
+    voice: { pitch: 1.3, rate: 1, azure: { voice: 'en-US-AvaMultilingualNeural', koVoice: 'ko-KR-SunHiNeural', pitch: '+4%' } },
     topics: [
       { id: 'order', title: '커피 주문하기', minAffinity: 0 },
       { id: 'weather', title: '오늘 날씨 스몰토크', minAffinity: 0 },
@@ -91,7 +91,7 @@ export const NPCS: NpcDef[] = [
     ],
     stars: 2,
     look: { hair: '#2A2D36', shirt: '#5C6377', brow: true, flat: true },
-    voice: { pitch: 0.75, rate: 1.15, azure: { voice: 'en-US-AndrewMultilingualNeural', pitch: '-8%', rate: '+12%' } },
+    voice: { pitch: 0.75, rate: 1.15, azure: { voice: 'en-US-AndrewMultilingualNeural', koVoice: 'ko-KR-BongJinNeural', pitch: '-8%', rate: '+12%' } },
     topics: [
       { id: 'seat', title: '자리 물어보기', minAffinity: 0 },
       { id: 'noise', title: '카페 소음에 대해', minAffinity: 0 },
@@ -189,7 +189,7 @@ export const NPCS: NpcDef[] = [
     ],
     stars: 1,
     look: { kind: 'otter' },
-    voice: { pitch: 1.5, rate: 0.85, azure: { voice: 'en-US-EmmaMultilingualNeural', pitch: '+15%', rate: '-15%' } },
+    voice: { pitch: 1.5, rate: 0.85, azure: { voice: 'en-US-EmmaMultilingualNeural', koVoice: 'ko-KR-JiMinNeural', pitch: '+15%', rate: '-15%' } },
     topics: [],
     persona: {
       personality: '순하고 착함',
@@ -211,7 +211,7 @@ export const NPCS: NpcDef[] = [
     ],
     stars: 2,
     look: { hair: '#4A3B33', shirt: '#8EA2FF' },
-    voice: { pitch: 0.9, rate: 1, azure: { voice: 'en-US-BrianMultilingualNeural' } },
+    voice: { pitch: 0.9, rate: 1, azure: { voice: 'en-US-BrianMultilingualNeural', koVoice: 'ko-KR-InJoonNeural' } },
     topics: [{ id: 'week', title: '이번 주 이야기', minAffinity: 0 }],
     persona: {
       personality: '차분하고 예의 바름',
@@ -233,7 +233,7 @@ export const NPCS: NpcDef[] = [
     ],
     stars: 2,
     look: { hair: '#1F1A17', shirt: '#F2C27B', pony: true },
-    voice: { pitch: 1.2, rate: 1.15, azure: { voice: 'en-US-EmmaMultilingualNeural', rate: '+12%' } },
+    voice: { pitch: 1.2, rate: 1.15, azure: { voice: 'en-US-EmmaMultilingualNeural', koVoice: 'ko-KR-SunHiNeural', rate: '+12%' } },
     topics: [{ id: 'trip', title: '여행 일정 이야기', minAffinity: 0 }],
     persona: {
       personality: '수다스러움',

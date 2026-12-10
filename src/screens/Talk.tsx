@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useStore } from '../store';
 import { NPC_BY_ID } from '../data/npcs';
-import type { Face, Issue, ReviewItem, ScriptedPronunciation, ScriptTurn, Session } from '../data/types';
+import type { Face, Issue, Minor, ReviewItem, ScriptedPronunciation, ScriptTurn, Session } from '../data/types';
+import { chatTurn } from '../lib/chat';
 import Character from '../components/Character';
 import { Mark, MicIcon, SpeakerIcon, Waves } from '../components/icons';
 import { useSpeech } from '../lib/useSpeech';
 import { mmss, uid, wait } from '../lib/util';
-import { startListening, type Listening } from '../lib/azure';
+import { azureAvailable, startListening, type Listening } from '../lib/azure';
 import { MAX_TRIES, PASS_SCORE } from '../data/places';
 
 type MicState = 'off' | 'ready' | 'listening';
@@ -42,11 +43,15 @@ export default function Talk() {
   const [confirmEnd, setConfirmEnd] = useState(false);
 
   const speech = useStore((s) => s.speech);
-  const readyLabel = speech === 'azure' ? '누르고 있는 동안 말하기' : '누르고 있는 동안 말하기 · 연습 모드(정해진 대사)';
+  const mode = useRef<'pending' | 'ai' | 'script'>('pending');
+  const readyLabel =
+    speech === 'azure' && mode.current !== 'script' ? '누르고 있는 동안 말하기' : '누르고 있는 동안 말하기 · 연습 모드(정해진 대사)';
   const [partial, setPartial] = useState('');
   const readyLabelRef = useRef(readyLabel);
   readyLabelRef.current = readyLabel;
   const listening = useRef<Promise<Listening | undefined>>();
+  const affinity = useStore((s) => s.progress[talk.npcId]?.affinity ?? 0);
+  const pendingReply = useRef<{ text: string; end: boolean } | null>(null);
   const step = useRef(0);
   const holdStart = useRef(0);
   const finished = useRef(false);
@@ -95,7 +100,35 @@ export default function Talk() {
     [finishSession, stop],
   );
 
-  /** 현재 단계가 NPC 차례면 말하게 하고, 내 차례가 되면 마이크를 켠다 */
+  /** NPC 한 마디. 마무리 멘트(end)였으면 리포트로 넘어가고 true */
+  const npcLine = useCallback(
+    async (text: string, f: Face, end: boolean) => {
+      setMic('off');
+      setLabel('상대가 말하는 중…');
+      setFace(f);
+      push({ speaker: 'npc', text });
+      session.current.turns.push({ speaker: 'npc', text, face: f });
+      await say(text, 'en-US', npc.id);
+      if (end) {
+        setLabel('대화가 끝났어요');
+        await wait(1200);
+        if (alive.current) finish(true);
+        return true;
+      }
+      return false;
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [finish, npc.id, say],
+  );
+
+  const toMyTurn = useCallback(() => {
+    if (!alive.current || finished.current) return;
+    setFace('base');
+    setMic('ready');
+    setLabel(readyLabelRef.current);
+  }, [alive]);
+
+  /** [스크립트 모드] 현재 단계가 NPC 차례면 말하게 하고, 내 차례가 되면 마이크를 켠다 */
   const runNpc = useCallback(async () => {
     while (alive.current && !finished.current) {
       const st = script[step.current];
@@ -105,38 +138,64 @@ export default function Talk() {
         return;
       }
       if (st.speaker !== 'npc') break;
-      setMic('off');
-      setLabel('상대가 말하는 중…');
-      setFace(st.face);
-      push({ speaker: 'npc', text: st.text });
-      session.current.turns.push({ speaker: 'npc', text: st.text, face: st.face });
-      await say(st.text, 'en-US', npc.id);
       step.current += 1;
-      if (st.end) {
-        setLabel('대화가 끝났어요');
-        await wait(1200);
-        if (alive.current) finish(true);
-        return;
-      }
+      if (await npcLine(st.text, st.face, !!st.end)) return;
     }
-    if (!alive.current || finished.current) return;
-    setFace('base');
-    setMic('ready');
-    setLabel(readyLabelRef.current);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [finish, npc.id, say, script]);
-
-  useEffect(() => {
-    const t = setTimeout(runNpc, 500);
-    return () => clearTimeout(t);
-  }, [runNpc]);
+    toMyTurn();
+  }, [alive, npcLine, script, toMyTurn]);
 
   /**
-   * 내 발화 처리. heard = 실제 음성 인식 결과(Azure).
-   * 인식 결과가 없으면(Azure 미연결) 스크립트의 내 대사를 쓴다.
-   * M2까지는 첨삭·사소한 실수 판단이 스크립트 기준이고, M3에서 Claude 판정으로 바뀐다.
+   * 대화 방식 결정:
+   * - AI 모드: Azure 음성 인식 + Claude 대화가 모두 될 때. NPC가 실제로 대답하고 첨삭한다.
+   * - 스크립트 모드: 둘 중 하나라도 안 되면 M1처럼 정해진 대사로 진행.
    */
+  useEffect(() => {
+    const t = setTimeout(async () => {
+      setLabel('상대가 다가오는 중…');
+      if (await azureAvailable()) {
+        const r = await chatTurn({ npcId: npc.id, topicId: talk.topicId, affinity, turns: [] });
+        if (!alive.current) return;
+        if (r.ok) {
+          mode.current = 'ai';
+          if (!(await npcLine(r.data.reply, r.data.face, false))) toMyTurn();
+          return;
+        }
+        if (r.reason !== 'passcode') showToast('AI 대화에 연결하지 못해 연습 모드로 진행해요');
+      }
+      if (!alive.current) return;
+      mode.current = 'script';
+      void runNpc();
+    }, 500);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  /** 내 말풍선에 "리포트에 저장됨" 배지 + 복습 리스트 저장 */
+  const saveMinors = async (bubbleId: string, minors: Minor[]) => {
+    if (!minors.length) return;
+    for (const m of minors) {
+      const item: ReviewItem = {
+        id: uid(),
+        kind: 'minor',
+        npcId: npc.id,
+        userText: m.wrong,
+        correct: m.right,
+        highlight: { bad: m.bad, good: m.good },
+        streak: 0,
+        createdAt: new Date().toISOString(),
+      };
+      addReview(item);
+      session.current.minorIds.push(item.id);
+    }
+    setLog((l) => l.map((b) => (b.id === bubbleId ? { ...b, saved: true } : b)));
+    setFace('happy');
+    await wait(500);
+  };
+
+  /** 내 발화 처리. heard = 실제 음성 인식 결과(Azure). 스크립트 모드에서 없으면 정해진 내 대사를 쓴다. */
   const handleUtterance = async (heard?: string) => {
+    if (mode.current === 'ai' && heard) return aiUtterance(heard);
+
     const st = script[step.current];
     if (!st || st.speaker !== 'me') return;
     step.current += 1;
@@ -145,24 +204,7 @@ export default function Talk() {
     const said = heard || st.text;
     const bubbleId = push({ speaker: 'me', text: said });
     session.current.turns.push({ speaker: 'me', text: said });
-
-    if (st.minor) {
-      const item: ReviewItem = {
-        id: uid(),
-        kind: 'minor',
-        npcId: npc.id,
-        userText: st.minor.wrong,
-        correct: st.minor.right,
-        highlight: { bad: st.minor.bad, good: st.minor.good },
-        streak: 0,
-        createdAt: new Date().toISOString(),
-      };
-      addReview(item);
-      session.current.minorIds.push(item.id);
-      setLog((l) => l.map((b) => (b.id === bubbleId ? { ...b, saved: true } : b)));
-      setFace('happy');
-      await wait(500);
-    }
+    if (st.minor) await saveMinors(bubbleId, [st.minor]);
     if (st.issue) {
       setFace('sad');
       await wait(700);
@@ -170,6 +212,47 @@ export default function Talk() {
       return;
     }
     if (alive.current) void runNpc();
+  };
+
+  /** [AI 모드] Claude가 대답 + 즉시 첨삭(issue) / 사소한 실수(minor) 판정 (SPEC 5-1) */
+  const aiUtterance = async (said: string) => {
+    setMic('off');
+    setLabel('생각하는 중…');
+    const before = session.current.turns.map(({ speaker, text }) => ({ speaker, text }));
+    const bubbleId = push({ speaker: 'me', text: said });
+    session.current.turns.push({ speaker: 'me', text: said });
+
+    const r = await chatTurn({ npcId: npc.id, topicId: talk.topicId, affinity, turns: before, userText: said });
+    if (!alive.current) return;
+    if (!r.ok) {
+      // 실패한 말은 없던 걸로 하고 다시 말할 수 있게
+      setLog((l) => l.filter((b) => b.id !== bubbleId));
+      session.current.turns.pop();
+      if (r.reason !== 'passcode') showToast(r.reason === 'busy' ? '요청이 많아요. 잠시 후 다시 말해주세요' : '연결이 불안정해요. 다시 말해주세요');
+      return toMyTurn();
+    }
+    const d = r.data;
+    await saveMinors(bubbleId, d.minor);
+    if (!alive.current) return;
+    if (d.issue) {
+      pendingReply.current = { text: d.reply, end: d.end };
+      setFace('sad');
+      await wait(700);
+      if (!alive.current) return;
+      setOverlay({
+        kind: 'corr',
+        issue: {
+          type: 'expression',
+          bad: d.issue.bad,
+          good: d.issue.good,
+          userText: d.issue.user_text,
+          fullCorrect: d.issue.full_correct,
+          koExplain: d.issue.ko_explain,
+        },
+      });
+      return;
+    }
+    if (!(await npcLine(d.reply, d.face, d.end))) toMyTurn();
   };
 
   const micDown = (e: React.PointerEvent | React.KeyboardEvent) => {
@@ -212,7 +295,15 @@ export default function Talk() {
     stop();
     setOverlay(null);
     setFace('base');
-    setTimeout(() => alive.current && runNpc(), 400);
+    setTimeout(async () => {
+      if (!alive.current) return;
+      const p = pendingReply.current;
+      pendingReply.current = null;
+      if (mode.current === 'ai' && p) {
+        // 첨삭 후 이어서 할 대사 (issue가 있을 때의 reply)
+        if (!(await npcLine(p.text, 'happy', p.end))) toMyTurn();
+      } else void runNpc();
+    }, 400);
   };
 
   const subtitleText = (t: string) => (subtitles ? t : '(음성만 재생 중)');
@@ -438,8 +529,8 @@ function Correction({
 
 interface Scores {
   pron: number;
-  prosody: number;
-  fluency: number;
+  prosody: number | null; // null: 아직 측정 안 함 (M4)
+  fluency: number | null;
 }
 
 function Repeat({
@@ -462,24 +553,69 @@ function Repeat({
   const [face, setFace] = useState<Face>('base');
   const [scores, setScores] = useState<Scores | null>(null);
   const [barsIn, setBarsIn] = useState(false);
-  const [lowWord, setLowWord] = useState<string | null>(null);
+  const [lowWords, setLowWords] = useState<string[]>([]);
   const [tip, setTip] = useState<string | null>(null);
   const [listening, setListening] = useState(false);
   const [busy, setBusy] = useState(true);
   const [label, setLabel] = useState('');
   const pronSaved = useRef(false);
   const words = issue.fullCorrect.split(' ');
+  const norm = (w: string) => w.replace(/[^\w']/g, '').toLowerCase();
+  const targets = words.map(norm).filter(Boolean);
+
+  /**
+   * 한 번 녹음해서 인식 문장을 돌려줌. 말이 끝나면(잠깐 조용하면) 자동으로 멈춤.
+   * Azure를 못 쓰면 undefined → 스크립트 점수 사용
+   */
+  const recordOnce = async (): Promise<string | undefined> => {
+    let text = '';
+    let last = Date.now();
+    const l = await startListening((t) => {
+      text = t;
+      last = Date.now();
+    });
+    if (!l) {
+      await wait(1500); // 연습 모드: 녹음 흉내
+      return undefined;
+    }
+    const t0 = Date.now();
+    while (alive.current) {
+      await wait(200);
+      const now = Date.now();
+      const said = text.split(/\s+/).filter(Boolean).length;
+      if (now - t0 > 9000) break; // 최대 9초
+      if (!text && now - t0 > 5000) break; // 5초간 아무 말 없음
+      if (text && now - last > 1300) break; // 말이 끝남
+      if (said >= targets.length && now - last > 600) break;
+    }
+    return l.stop();
+  };
 
   const attempt = async (n: number) => {
     setBusy(true);
     setListening(true);
     setLabel('듣고 있어요… 따라 말해보세요');
-    await wait(1500); // M1: 녹음 흉내. M4에서 Azure 발음 평가로 교체
+    const heard = await recordOnce();
     if (!alive.current) return;
     setListening(false);
     setTries(n);
 
-    const a = pron?.attempts[Math.min(n - 1, pron.attempts.length - 1)] ?? { pron: 90, prosody: 85, fluency: 90, wordScore: 90 };
+    let a: { pron: number; prosody: number | null; fluency: number | null; wordScore: number };
+    let missed: string[] = [];
+    if (heard !== undefined) {
+      // M3 임시 채점: 목표 문장 단어가 인식 결과에 얼마나 들어 있는지. 억양·유창성은 M4(Azure 발음 평가)에서 측정
+      const pool = heard.split(/\s+/).map(norm).filter(Boolean);
+      missed = targets.filter((w) => {
+        const i = pool.indexOf(w);
+        if (i < 0) return true;
+        pool.splice(i, 1);
+        return false;
+      });
+      const score = Math.round(((targets.length - missed.length) / Math.max(1, targets.length)) * 100);
+      a = { pron: score, prosody: null, fluency: null, wordScore: score };
+    } else {
+      a = pron?.attempts[Math.min(n - 1, pron.attempts.length - 1)] ?? { pron: 90, prosody: 85, fluency: 90, wordScore: 90 };
+    }
     setBarsIn(false);
     setScores({ pron: a.pron, prosody: a.prosody, fluency: a.fluency });
     setTimeout(() => alive.current && setBarsIn(true), 50);
@@ -502,18 +638,24 @@ function Repeat({
     }
 
     if (a.pron >= PASS_SCORE) {
-      setLowWord(null);
+      setLowWords([]);
       setTip(null);
       setFace('happy');
       setLabel('통과! 대화로 돌아가요');
-      await say(pron?.praise ?? 'Perfect!', 'en-US', npcId);
+      await say(pron?.praise ?? 'Nice! You got it!', 'en-US', npcId);
       await wait(500);
       if (alive.current) onBack();
       return;
     }
 
-    setLowWord(pron?.word ?? null);
-    setTip(pron?.tip ?? null);
+    const tipText =
+      heard !== undefined
+        ? heard
+          ? `'${missed.slice(0, 2).join("', '")}' 부분이 잘 안 들렸어요. 천천히 또박또박 다시 해봐요!`
+          : '목소리가 잘 안 들렸어요. 조금 더 크게 다시 해봐요!'
+        : (pron?.tip ?? null);
+    setLowWords(heard !== undefined ? missed : pron ? [pron.word] : []);
+    setTip(tipText);
     setFace('sad');
     if (n >= MAX_TRIES) {
       setLabel('나중에 복습해요');
@@ -523,7 +665,7 @@ function Repeat({
       return;
     }
     setLabel('한 번 더 해볼까요?');
-    if (pron) await say(pron.tip, 'ko-KR', npcId);
+    if (tipText) await say(tipText, 'ko-KR', npcId);
     if (!alive.current) return;
     setFace('base');
     setLabel('버튼을 누르고 다시 따라 말해보세요');
@@ -536,8 +678,6 @@ function Repeat({
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  const norm = (w: string) => w.replace(/\W/g, '').toLowerCase();
 
   return (
     <div className="ov" role="dialog" aria-label="따라 말하기">
@@ -559,7 +699,7 @@ function Repeat({
       </div>
       <div style={{ background: 'var(--c1)', borderRadius: 18, padding: '18px 12px', display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 3 }}>
         {words.map((w, i) => (
-          <span key={i} className={'w' + (lowWord && norm(w) === lowWord ? ' lo' : '')}>
+          <span key={i} className={'w' + (lowWords.includes(norm(w)) ? ' lo' : '')}>
             {w}
           </span>
         ))}
@@ -576,9 +716,9 @@ function Repeat({
             <div className="sc" key={k}>
               <span>{k}</span>
               <div className="bar">
-                <i style={{ width: barsIn ? `${v}%` : 0 }} />
+                <i style={{ width: barsIn && v !== null ? `${v}%` : 0 }} />
               </div>
-              <b className="en">{v}</b>
+              <b className="en">{v ?? '—'}</b>
             </div>
           ))}
         </div>

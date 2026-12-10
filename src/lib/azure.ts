@@ -81,6 +81,14 @@ async function speechConfig() {
   return { sdk, cfg: sdk.SpeechConfig.fromAuthorizationToken(t.value, t.region) };
 }
 
+/** Azure(음성 인식)를 지금 쓸 수 있는지 */
+export async function azureAvailable() {
+  return !!(await getToken());
+}
+
+/** 다른 API(/api/chat)가 401을 받았을 때 비밀번호 창 띄우기 */
+export const requirePasscode = () => setStatus('passcode');
+
 /** 앱 시작 시 미리 토큰과 SDK를 받아둬서 첫 발화 지연을 줄임 */
 export function warmUp() {
   void speechConfig();
@@ -91,6 +99,7 @@ export function warmUp() {
 export interface AzureVoice {
   voice: string;
   koVoice?: string;
+  koRate?: string;
   pitch?: string;
   rate?: string;
 }
@@ -102,7 +111,8 @@ function ssml(text: string, lang: 'en-US' | 'ko-KR', v: AzureVoice) {
     v.pitch || v.rate ? `<prosody${v.pitch ? ` pitch="${v.pitch}"` : ''}${v.rate ? ` rate="${v.rate}"` : ''}>${inner}</prosody>` : inner;
   const body = esc(text);
   if (lang === 'ko-KR' && v.koVoice) {
-    return `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="ko-KR"><voice name="${v.koVoice}">${prosody(body)}</voice></speak>`;
+    // 한국어 설명: 한국어 원어민 음성, 높낮이 변형 없이 또박또박
+    return `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="ko-KR"><voice name="${v.koVoice}"><prosody rate="${v.koRate ?? '-5%'}">${body}</prosody></voice></speak>`;
   }
   // Multilingual 음성은 <lang>으로 한국어를 같은 목소리로 읽음
   const inner = lang === 'ko-KR' ? `<lang xml:lang="ko-KR">${prosody(body)}</lang>` : prosody(body);
