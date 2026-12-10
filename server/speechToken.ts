@@ -36,6 +36,17 @@ export function checkPasscode(env: Env, given: string | undefined): boolean {
   return !env.APP_PASSCODE || given === env.APP_PASSCODE;
 }
 
+/** 어떤 키가 설정돼 있는지 (값은 절대 내보내지 않고 있음/없음만) */
+export function configStatus(env: Env): Result {
+  return {
+    status: 200,
+    body: {
+      azure: !!(env.AZURE_SPEECH_KEY && env.AZURE_SPEECH_REGION),
+      claude: !!env.ANTHROPIC_API_KEY,
+    },
+  };
+}
+
 export async function issueSpeechToken(env: Env, passcode: string | undefined): Promise<Result> {
   if (!checkPasscode(env, passcode)) return { status: 401, body: { error: 'passcode' } };
   const key = env.AZURE_SPEECH_KEY;

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useStore } from '../store';
 import { NPC_BY_ID } from '../data/npcs';
 import type { Face, Issue, Minor, ReviewItem, ScriptedPronunciation, ScriptTurn, Session } from '../data/types';
-import { chatTurn } from '../lib/chat';
+import { chatTurn, practiceReason } from '../lib/chat';
 import Character from '../components/Character';
 import { Mark, MicIcon, SpeakerIcon, Waves } from '../components/icons';
 import { useSpeech } from '../lib/useSpeech';
@@ -47,6 +47,7 @@ export default function Talk() {
   const readyLabel =
     speech === 'azure' && mode.current !== 'script' ? '누르고 있는 동안 말하기' : '누르고 있는 동안 말하기 · 연습 모드(정해진 대사)';
   const [partial, setPartial] = useState('');
+  const [practiceNote, setPracticeNote] = useState('');
   const readyLabelRef = useRef(readyLabel);
   readyLabelRef.current = readyLabel;
   const listening = useRef<Promise<Listening | undefined>>();
@@ -160,10 +161,11 @@ export default function Talk() {
           if (!(await npcLine(r.data.reply, r.data.face, false))) toMyTurn();
           return;
         }
-        if (r.reason !== 'passcode') showToast('AI 대화에 연결하지 못해 연습 모드로 진행해요');
+        if (r.reason === 'passcode') return; // 비밀번호 입력 후 다시 말 걸기
       }
       if (!alive.current) return;
       mode.current = 'script';
+      void practiceReason().then((t) => alive.current && setPracticeNote(t));
       void runNpc();
     }, 500);
     return () => clearTimeout(t);
@@ -335,6 +337,11 @@ export default function Talk() {
         </button>
       </div>
 
+      {practiceNote && (
+        <div className="practice-note" role="status">
+          {practiceNote}
+        </div>
+      )}
       <div className="stage">
         <div className="halo">
           <Character npc={npc.id} face={face} size={140} speaking={speaking === 'main'} />

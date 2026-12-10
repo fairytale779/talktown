@@ -2,7 +2,7 @@ import { defineConfig, loadEnv, type Plugin } from 'vite';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import react from '@vitejs/plugin-react';
 import basicSsl from '@vitejs/plugin-basic-ssl';
-import { issueSpeechToken } from './server/speechToken';
+import { configStatus, issueSpeechToken } from './server/speechToken';
 import type { Result } from './server/speechToken';
 
 /** Node 16에는 fetch가 없어 Anthropic SDK가 못 돎 → 로컬 개발에서만 undici로 채움 (Vercel은 Node 22) */
@@ -43,6 +43,7 @@ function localApi(env: Record<string, string>): Plugin {
   return {
     name: 'local-api',
     configureServer(server) {
+      server.middlewares.use('/api/status', (_req, res) => send(res, configStatus(env)));
       server.middlewares.use('/api/speech-token', async (req, res) => {
         if (req.method !== 'POST') return send(res, { status: 405, body: {} });
         send(res, await issueSpeechToken(env, pass(req)));
