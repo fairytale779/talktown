@@ -133,18 +133,15 @@ button:focus-visible { outline: 2px solid var(--ac); outline-offset: 3px; }
 .scene { flex: 1; margin: 14px 0; border-radius: 24px; position: relative; overflow: hidden; min-height: 420px; box-shadow: inset 0 0 0 1px #ffffff10; }
 .scene.has-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#0000 60%, #0006); pointer-events: none; }
 .scene .npc, .scene .me-spot { position: absolute; transform: translateX(-50%); z-index: 2; }
-.me-spot { display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+.me-spot { display: flex; flex-direction: column; align-items: center; }
+.pill.sm { padding: 4px 10px; min-height: 0; font-size: 12px; }
+.opt.pick { flex: 1; flex-direction: column; justify-content: center; gap: 6px; padding: 14px 8px; font-size: 14px; font-weight: 700; text-align: center; }
 .shadow { width: 60%; height: 8px; border-radius: 50%; background: #0000004d; margin-top: -6px; }
 /* 배경 그림이 없을 때 장식 */
 .fb-window { position: absolute; left: 8%; top: 7%; width: 38%; height: 22%; border-radius: 14px; background: linear-gradient(160deg, #f7c98b55, #8ea2ff33); box-shadow: inset 0 0 0 4px #5a3f37; }
 .fb-menu { position: absolute; right: 8%; top: 8%; padding: 10px 14px 34px; border-radius: 10px; background: #23302b; color: #f2e6c9; font-size: 12px; letter-spacing: 2px; box-shadow: 0 0 0 3px #6b4e3f; }
 .fb-counter { position: absolute; left: 0; right: 0; bottom: 50%; height: 11%; background: linear-gradient(#8b5e45, #6b4535); box-shadow: 0 -6px 0 #a8765a; z-index: 3; pointer-events: none; }
 .fb-floor { position: absolute; left: 0; right: 0; bottom: 0; height: 50%; background: repeating-linear-gradient(90deg, #2c2324 0 40px, #282021 40px 80px); }
-.fb-sun { position: absolute; right: 12%; top: 6%; width: 54px; height: 54px; border-radius: 50%; background: #ffd98a; box-shadow: 0 0 40px #ffd98a88; }
-.fb-tree { position: absolute; bottom: 52%; width: 90px; height: 120px; background: radial-gradient(circle at 50% 35%, #4f8a63 0 45px, #0000 46px); }
-.fb-tree::after { content: ''; position: absolute; left: 41px; bottom: 0; width: 10px; height: 40px; background: #6b4a3a; border-radius: 4px; }
-.fb-grass { position: absolute; left: 0; right: 0; bottom: 0; height: 55%; background: linear-gradient(#3f7a55, #2b5640); }
-.fb-path { position: absolute; left: 30%; right: 30%; bottom: 0; height: 55%; background: #c8b48f55; clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%); }
 .npc { display: flex; flex-direction: column; align-items: center; gap: 4px; position: relative; }
 .tag { background: var(--c2); font-size: 11px; padding: 4px 10px; border-radius: 999px; display: flex; gap: 6px; align-items: center; white-space: nowrap; }
 .hz { color: var(--pink); letter-spacing: 1px; }

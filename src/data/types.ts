@@ -53,6 +53,7 @@ export interface Profile {
   muted: boolean;
   visited: boolean; // 재방문 인사용
   cafeGuideSeen: boolean;
+  gender?: 'male' | 'female'; // '나' 캐릭터 모습. 없으면 처음에 고르게 함
 }
 
 /* ---------- NPC 설정 ---------- */
@@ -64,6 +65,7 @@ export interface CharacterLook {
   shirt?: string;
   pony?: boolean;
   pigtails?: boolean;
+  long?: boolean; // 어깨까지 오는 긴 머리
   kid?: boolean;
   brow?: boolean; // 기본 표정에 찌푸린 눈썹
   flat?: boolean; // 기본 표정 입이 일자

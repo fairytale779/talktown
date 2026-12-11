@@ -5,12 +5,10 @@
 
 | 무엇 | 폴더 | 파일 이름 | GPT에서 고를 크기 |
 |---|---|---|---|
-| 장소 배경 | `src/assets/places/` | `cafe.png`, `park.png` | 세로 1024×1536 |
-| 마을 상단 그림 | `src/assets/places/` | `village.png` | 가로 1536×1024 |
-| 마을 장소 카드 | `src/assets/places/` | `cafe_card.png`, `park_card.png`, `office_card.png`, `airport_card.png`, `hotel_card.png`, `interview_card.png` | 가로 1536×1024 |
+| 장소 배경 | `src/assets/places/` | `cafe.png` | 세로 1024×1536 |
 | 캐릭터 | `src/assets/characters/` | `{이름}_base.png`, `{이름}_happy.png`, `{이름}_sad.png` | 정사각형 1024×1024, 배경 투명 |
 
-**추천 순서:** ① 카페·공원 배경 → ② 캐릭터 → ③ 마을 그림·카드
+**지금 필요한 것:** 카페 배경(완료) → 캐릭터. 마을 그림은 마을 화면을 만들 때 필요해요(아래 3번, 나중에).
 
 ## 만들 때 요령
 
@@ -38,15 +36,6 @@ At about 40% from the top: a wooden barista counter spanning the full width, wit
 Lower half: warm wooden floor with a small round table and chair on the left, another small table with a laptop on the right, a potted plant in a corner. Keep the middle and lower-middle floor open and uncluttered (characters will stand there).
 ```
 
-### 공원 — `park.png`
-
-```
-A peaceful city park in the late afternoon, vertical mobile game background, NO people, NO animals except ducks.
-Upper part: soft sky, distant city buildings, a small fountain far away in the center.
-Middle: big round trees on both sides, a small pond with two ducks on the right side.
-Lower part: a light stone path starting at the bottom center and going into the distance, green grass on both sides, a wooden bench on the far left.
-Keep open grass on the left at mid-height and on the right a little lower (characters will stand there), and keep the bottom center of the path clear.
-```
 
 ## 2. 캐릭터 (정사각형 1024×1024, 투명 배경)
 
@@ -70,14 +59,15 @@ Cute chibi character, upper body only (from the chest up), facing the viewer, ce
 | `ryan` | `A grumpy man in his 30s, short black hair, gray hoodie, slightly frowning eyebrows, holding a coffee cup, unimpressed look.` |
 | `lily` | `A curious 7-year-old girl, brown hair in two pigtails, pink sweater, big sparkling eyes.` |
 | `noah` | `A shy college student in his 20s, messy dark brown hair, round glasses, light green sweater, holding a notebook, gentle smile.` |
-| `mia` | `An energetic runner woman in her 20s, red hair in a ponytail, pink sports top, headband, sweaty glow, confident smile.` |
-| `ben` | `A kind grandfather in his 70s, white hair and short white beard, sage green cardigan, holding a dog leash, warm smile.` |
 | `mochi` | `A cute baby sea otter mascot, brown fur with cream face and belly, holding a small blue pebble, round and soft.` |
-| `me` | `A friendly young adult learner, short black hair, periwinkle blue hoodie, neutral calm expression, seen from the front.` (표정은 base 하나만) |
+| `me_female` | `A friendly young woman learner in her 20s, shoulder-length dark brown hair, lavender hoodie, neutral calm expression, seen from the front.` (표정은 base 하나만) |
+| `me_male` | `A friendly young man learner in his 20s, short black hair, periwinkle blue hoodie, neutral calm expression, seen from the front.` (표정은 base 하나만) |
 
 > 앱에서는 캐릭터가 작게 보여요(지름 60~80px). 머리가 크고 얼굴 표정이 또렷할수록 잘 보여요.
 
-## 3. 마을 그림 (가로 1536×1024)
+## 3. 마을 그림 (나중에 — 마을 화면을 만들 때)
+
+지금은 앱이 카페에서 바로 시작해서 마을 화면이 없어요. 아래는 나중에 쓸 프롬프트예요. 파일 이름은 `village.png`, `{장소}_card.png`이고 크기는 가로 1536×1024예요.
 
 ### 마을 상단 — `village.png`
 

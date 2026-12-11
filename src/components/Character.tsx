@@ -1,5 +1,6 @@
 import type { CharacterLook, Face } from '../data/types';
 import { NPC_BY_ID } from '../data/npcs';
+import { useStore } from '../store';
 
 /**
  * 앱 전체 캐릭터는 이 컴포넌트 하나로 그린다 (SPEC 7장).
@@ -13,7 +14,7 @@ const imageFor = (npc: string, face: Face): string | undefined => {
 };
 
 interface Props {
-  npc: string; // npc id 또는 'me'
+  npc: string; // npc id 또는 'me' (나: 설정한 성별에 따라 me_male / me_female)
   face?: Face;
   size: number;
   speaking?: boolean;
@@ -21,8 +22,14 @@ interface Props {
 }
 
 export default function Character({ npc, face = 'base', size, speaking = false, bob = false }: Props) {
+  const gender = useStore((s) => s.profile.gender) ?? 'male';
+  return <CharacterView npc={npc === 'me' ? `me_${gender}` : npc} face={face} size={size} speaking={speaking} bob={bob} />;
+}
+
+/** 성별을 직접 지정해서 그릴 때 (성별 선택 창) */
+export function CharacterView({ npc, face = 'base', size, speaking = false, bob = false }: Props) {
   const cls = ['char', speaking && 'speaking', bob && 'bob'].filter(Boolean).join(' ');
-  const img = imageFor(npc, face);
+  const img = imageFor(npc, face) ?? (npc.startsWith('me_') ? imageFor('me', face) : undefined);
   if (img) {
     return (
       <span className={cls + ' char-img'} style={{ width: size, height: size }}>
@@ -30,13 +37,18 @@ export default function Character({ npc, face = 'base', size, speaking = false, 
       </span>
     );
   }
-  const look: CharacterLook = npc === 'me' ? { hair: '#2A2D36', shirt: '#8EA2FF' } : NPC_BY_ID[npc]?.look ?? {};
+  const look: CharacterLook = ME_LOOK[npc] ?? NPC_BY_ID[npc]?.look ?? {};
   return (
     <span className={cls} style={{ width: size, height: size }}>
       {look.kind === 'otter' ? <Otter face={face} size={size} /> : <Human look={look} face={face} size={size} />}
     </span>
   );
 }
+
+const ME_LOOK: Record<string, CharacterLook> = {
+  me_male: { hair: '#2A2D36', shirt: '#8EA2FF' },
+  me_female: { hair: '#3B2A26', shirt: '#C3B1FF', long: true },
+};
 
 const INK = '#14161C';
 const line = { stroke: INK, fill: 'none', strokeLinecap: 'round' as const };
@@ -89,6 +101,7 @@ function Human({ look, face, size }: { look: CharacterLook; face: Face; size: nu
   const blush = !(look.flat && face !== 'happy');
   return (
     <svg width={size} height={size} viewBox="0 0 80 80" aria-hidden="true">
+      {look.long && <path d="M14 40a26 26 0 0 1 52 0v22q-5 5-11 1H25q-6 4-11-1z" fill={hair} />}
       {look.pony && <circle cx="63" cy="28" r="8" fill={hair} />}
       {look.pigtails && (
         <>

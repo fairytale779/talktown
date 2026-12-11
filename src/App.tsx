@@ -26,6 +26,7 @@ export default function App() {
       {loaded && (
         <>
           {screen === 'intro' && <Intro />}
+          {/* 마을(S01)은 나중에 구현: 지금은 들어가는 버튼이 없음 */}
           {screen === 'village' && <Village />}
           {screen === 'place' && <Place />}
           {screen === 'talk' && <Talk />}

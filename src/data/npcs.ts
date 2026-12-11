@@ -3,14 +3,14 @@ import { EXTRA_SCRIPTS } from './scripts';
 import { NEW_NPCS } from './npcs-new';
 
 // NPC 정의 (SPEC 6장). 새 NPC는 이 배열에 추가만 하면 됨.
-// 카페: Emma, Ryan, Lily (+Noah) · 공원: Mia, Ben (npcs-new.ts) · 복습: Mochi. Jake/Sofia/Mr. Grant는 데이터만 (장소 잠금).
+// 카페: Emma, Ryan, Lily, Noah(npcs-new.ts) · 복습: Mochi. Jake/Sofia/Mr. Grant는 데이터만 (장소 잠금).
 
 export const NPCS: NpcDef[] = [
   {
     id: 'emma',
     name: 'Emma',
     placeId: 'cafe',
-    spot: { x: 50, y: 58, size: 84 },
+    spot: { x: 50, y: 63, size: 84 }, // 카운터 뒤
     role: '여성 · 20대 · 바리스타',
     info: [
       ['성격', '밝고 리액션이 큼'],
@@ -200,7 +200,8 @@ export const NPCS: NpcDef[] = [
     ],
     stars: 1,
     look: { kind: 'otter' },
-    voice: { pitch: 1.5, rate: 0.85, azure: { voice: 'en-US-EmmaMultilingualNeural', koVoice: 'ko-KR-JiMinNeural', pitch: '+15%', rate: '-15%' } },
+    // 해달이지만 목소리는 일반 NPC처럼 자연스럽게 (높낮이 변형 없음)
+    voice: { pitch: 1.05, rate: 0.95, azure: { voice: 'en-US-EmmaMultilingualNeural', koVoice: 'ko-KR-JiMinNeural', rate: '-5%' } },
     topics: [],
     persona: {
       personality: '순하고 착함',
