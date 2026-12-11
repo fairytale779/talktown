@@ -10,7 +10,8 @@ import { useStore } from '../store';
 const IMAGES = import.meta.glob('../assets/characters/*.png', { eager: true, as: 'url' }) as Record<string, string>;
 const imageFor = (npc: string, face: Face): string | undefined => {
   const pick = (f: Face) => IMAGES[`../assets/characters/${npc}_${f}.png`];
-  return pick(face) ?? pick('base');
+  // 표정이 없으면 base, base도 없으면 표정 없는 이름({npc}.png)
+  return pick(face) ?? pick('base') ?? IMAGES[`../assets/characters/${npc}.png`];
 };
 
 interface Props {
