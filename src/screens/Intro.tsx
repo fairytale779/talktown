@@ -13,7 +13,7 @@ export default function Intro() {
 
   const enter = () => {
     timers.current.forEach(clearTimeout);
-    useStore.setState({ greet: true, screen: 'cafe' });
+    useStore.setState({ greet: true, screen: 'place', place: 'cafe' });
   };
 
   const start = () => {

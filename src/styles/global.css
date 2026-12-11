@@ -119,7 +119,8 @@ button:focus-visible { outline: 2px solid var(--ac); outline-offset: 3px; }
 /* ---------- S01 마을 ---------- */
 .stat { display: flex; gap: 8px; }
 .places { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.place { background: var(--c1); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 4px; text-align: left; min-height: 96px; position: relative; }
+.place { background: var(--c1); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 4px; text-align: left; min-height: 118px; position: relative; overflow: hidden; }
+.village-art { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 20px; flex: none; }
 .place.locked { opacity: 0.45; }
 .place .pn { font-weight: 700; font-size: 15px; }
 .place .pd { font-size: 12px; color: var(--sub); }
@@ -129,14 +130,26 @@ button:focus-visible { outline: 2px solid var(--ac); outline-offset: 3px; }
 .mochi-bub { background: var(--c2); border-radius: 14px 14px 14px 4px; padding: 8px 12px; font-size: 13px; }
 
 /* ---------- S02 카페 ---------- */
-.scene { flex: 1; margin: 14px 0; background: #1a1d2a; border-radius: 24px; padding: 18px 12px; display: flex; flex-direction: column; justify-content: space-between; }
+.scene { flex: 1; margin: 14px 0; border-radius: 24px; position: relative; overflow: hidden; min-height: 420px; box-shadow: inset 0 0 0 1px #ffffff10; }
+.scene.has-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#0000 60%, #0006); pointer-events: none; }
+.scene .npc, .scene .me-spot { position: absolute; transform: translateX(-50%); z-index: 2; }
+.me-spot { display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+.shadow { width: 60%; height: 8px; border-radius: 50%; background: #0000004d; margin-top: -6px; }
+/* 배경 그림이 없을 때 장식 */
+.fb-window { position: absolute; left: 8%; top: 7%; width: 38%; height: 22%; border-radius: 14px; background: linear-gradient(160deg, #f7c98b55, #8ea2ff33); box-shadow: inset 0 0 0 4px #5a3f37; }
+.fb-menu { position: absolute; right: 8%; top: 8%; padding: 10px 14px 34px; border-radius: 10px; background: #23302b; color: #f2e6c9; font-size: 12px; letter-spacing: 2px; box-shadow: 0 0 0 3px #6b4e3f; }
+.fb-counter { position: absolute; left: 0; right: 0; bottom: 50%; height: 11%; background: linear-gradient(#8b5e45, #6b4535); box-shadow: 0 -6px 0 #a8765a; z-index: 3; pointer-events: none; }
+.fb-floor { position: absolute; left: 0; right: 0; bottom: 0; height: 50%; background: repeating-linear-gradient(90deg, #2c2324 0 40px, #282021 40px 80px); }
+.fb-sun { position: absolute; right: 12%; top: 6%; width: 54px; height: 54px; border-radius: 50%; background: #ffd98a; box-shadow: 0 0 40px #ffd98a88; }
+.fb-tree { position: absolute; bottom: 52%; width: 90px; height: 120px; background: radial-gradient(circle at 50% 35%, #4f8a63 0 45px, #0000 46px); }
+.fb-tree::after { content: ''; position: absolute; left: 41px; bottom: 0; width: 10px; height: 40px; background: #6b4a3a; border-radius: 4px; }
+.fb-grass { position: absolute; left: 0; right: 0; bottom: 0; height: 55%; background: linear-gradient(#3f7a55, #2b5640); }
+.fb-path { position: absolute; left: 30%; right: 30%; bottom: 0; height: 55%; background: #c8b48f55; clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%); }
 .npc { display: flex; flex-direction: column; align-items: center; gap: 4px; position: relative; }
 .tag { background: var(--c2); font-size: 11px; padding: 4px 10px; border-radius: 999px; display: flex; gap: 6px; align-items: center; white-space: nowrap; }
 .hz { color: var(--pink); letter-spacing: 1px; }
 .hz s { color: #4a4f5e; text-decoration: none; }
 .new { font-size: 10px; background: var(--mint); color: var(--acd); padding: 2px 8px; border-radius: 999px; }
-.ctr { width: 100%; height: 24px; border-radius: 10px; background: #2c3142; margin-top: -8px; }
-.tb { width: 84px; height: 14px; border-radius: 999px; background: #2c3142; }
 .say { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); background: var(--ac); color: var(--acd); font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 12px; white-space: nowrap; margin-bottom: 4px; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
 .say.on { opacity: 1; }
 .guide { background: var(--c2); border-radius: 14px; padding: 12px; text-align: center; font-size: 13px; }

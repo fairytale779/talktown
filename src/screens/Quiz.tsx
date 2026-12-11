@@ -70,7 +70,7 @@ export default function Quiz() {
 
   const exit = () => {
     stop();
-    go(quizBack === 'village' ? 'village' : 'cafe');
+    go(quizBack === 'village' ? 'village' : 'place');
   };
 
   const answer = async () => {

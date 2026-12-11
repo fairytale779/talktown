@@ -3,21 +3,23 @@ import { PLACES } from '../data/places';
 import { npcsAt } from '../data/npcs';
 import Character from '../components/Character';
 import { LockIcon } from '../components/icons';
+import { placeCard, villageArt } from '../lib/art';
 
 /** S01 마을 맵 */
 export default function Village() {
   const profile = useStore((s) => s.profile);
   const reviews = useStore((s) => s.reviews);
-  const go = useStore((s) => s.go);
+  const enterPlace = useStore((s) => s.enterPlace);
   const showToast = useStore((s) => s.showToast);
   const startQuiz = useStore((s) => s.startQuiz);
   const n = activeReviews(reviews).length;
+  const art = villageArt();
 
   const openPlace = (id: string) => {
     const pl = PLACES.find((p) => p.id === id)!;
     if (!pl.open) return showToast(pl.unlockHint ?? '아직 잠겨 있어요');
     if (!pl.ready) return showToast('아직 준비 중이에요');
-    if (id === 'cafe') go('cafe');
+    enterPlace(id);
   };
 
   return (
@@ -36,6 +38,8 @@ export default function Village() {
         </div>
       </div>
 
+      {art && <img className="village-art" src={art} alt="Talk Town 마을 풍경" />}
+
       <button className="mochi-card" onClick={() => (n ? startQuiz('village') : showToast('복습할 항목이 아직 없어요'))}>
         <span className="halo" style={{ width: 64, height: 64 }}>
           <Character npc="mochi" size={56} bob />
@@ -46,8 +50,14 @@ export default function Village() {
       <div className="places">
         {PLACES.map((pl) => {
           const count = npcsAt(pl.id).length;
+          const card = placeCard(pl.id);
           return (
-            <button key={pl.id} className={'place' + (pl.open ? '' : ' locked')} onClick={() => openPlace(pl.id)}>
+            <button
+              key={pl.id}
+              className={'place' + (pl.open ? '' : ' locked')}
+              onClick={() => openPlace(pl.id)}
+              style={{ background: card ? `linear-gradient(#0000 30%, #000c), center / cover url(${card})` : `linear-gradient(160deg, ${pl.tint[0]}, var(--c1))` }}
+            >
               {!pl.open && (
                 <span className="lock">
                   <LockIcon />

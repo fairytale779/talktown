@@ -1,0 +1,332 @@
+import type { NpcDef } from './types';
+
+// 추가 NPC: 카페 Noah, 공원 Mia·Ben. (npcs.ts의 NPCS 배열에 합쳐짐)
+// Azure 음성 이름은 실제 키로 아직 확인 전.
+
+export const NEW_NPCS: NpcDef[] = [
+  {
+    id: 'noah',
+    name: 'Noah',
+    placeId: 'cafe',
+    spot: { x: 80, y: 30, size: 68 },
+    role: '남성 · 20대 · 시험 공부 중인 대학생',
+    info: [
+      ['성격', '수줍고 친절함'],
+      ['목소리', '남성 · 부드러운 톤'],
+      ['말 속도', '조금 느림'],
+      ['말투', 'um, uh 같은 머뭇거림, 쉬운 문장'],
+    ],
+    stars: 1,
+    look: { hair: '#3B2F2A', shirt: '#B9E28C' },
+    voice: { pitch: 1, rate: 0.95, azure: { voice: 'en-US-ChristopherNeural', koVoice: 'ko-KR-GookMinNeural', rate: '-5%' } },
+    topics: [
+      { id: 'wifi', title: '와이파이 비밀번호 묻기', minAffinity: 0 },
+      { id: 'exam', title: '시험 공부 이야기', minAffinity: 0 },
+      { id: 'dream', title: 'Noah의 꿈 이야기', minAffinity: 3 },
+    ],
+    failLine: '괜찮아요… 다음에 같이 또 해봐요.',
+    persona: {
+      personality: '수줍고 친절함',
+      englishStyle: '조심스러운 말투, um/uh 같은 머뭇거림, 짧고 쉬운 문장',
+      koreanStyle: '조심스러운 해요체',
+      examples: ["Oh, um, sure! It's, uh, on the card over there.", '아, 그건 이렇게 말하면 더 자연스러울 것 같아요…'],
+    },
+    scripts: {
+      wifi: [
+        { speaker: 'npc', text: 'Oh! Um, hi. Did you... need something?', face: 'base' },
+        {
+          speaker: 'me',
+          text: 'Hi. Do you know the password of wifi?',
+          issue: {
+            type: 'expression',
+            bad: 'the password of wifi',
+            good: 'the Wi-Fi password',
+            userText: 'Hi. Do you know the password of wifi?',
+            fullCorrect: 'Hi. Do you know the Wi-Fi password?',
+            koExplain: "아, 'password of wifi'보다 'the Wi-Fi password'라고 하면 더 자연스러워요.",
+          },
+          pron: {
+            word: 'password',
+            tip: "'password'는 '패스워드'보다 '패스-월드'처럼, w는 거의 안 들리게요.",
+            attempts: [
+              { pron: 65, prosody: 71, fluency: 78, wordScore: 60 },
+              { pron: 88, prosody: 84, fluency: 90, wordScore: 86 },
+            ],
+            praise: 'Oh, um, perfect!',
+          },
+        },
+        { speaker: 'npc', text: "Oh, sure! It's, um, coffee lover one two three. All small letters.", face: 'happy' },
+        { speaker: 'me', text: 'Thank you. Are you a student?' },
+        { speaker: 'npc', text: "Yeah, I'm studying for an exam. It's, uh, tomorrow.", face: 'base' },
+        {
+          speaker: 'me',
+          text: 'Good luck! I hope you get good score.',
+          minor: { wrong: 'get good score', right: 'get a good score', bad: 'good', good: 'a good', rule: '관사' },
+        },
+        { speaker: 'npc', text: "Thanks! That's, um, really nice of you.", face: 'happy', end: true },
+      ],
+      exam: [
+        { speaker: 'npc', text: "Um... sorry, is my keyboard too loud? I'm studying for my exam.", face: 'base' },
+        { speaker: 'me', text: "No, it's okay. What is your exam about?" },
+        { speaker: 'npc', text: "It's biology. There's, uh, so much to remember.", face: 'sad' },
+        {
+          speaker: 'me',
+          text: 'I understand. When I was student, I studied every night.',
+          minor: { wrong: 'When I was student', right: 'When I was a student', bad: 'student', good: 'a student', rule: '관사' },
+        },
+        { speaker: 'npc', text: 'Really? Do you have any, um, tips?', face: 'base' },
+        {
+          speaker: 'me',
+          text: "Take a break sometimes. Don't study too hardly.",
+          issue: {
+            type: 'expression',
+            bad: 'too hardly',
+            good: 'too hard',
+            userText: "Take a break sometimes. Don't study too hardly.",
+            fullCorrect: "Take a break sometimes. Don't study too hard.",
+            koExplain: "아, 'hardly'는 '거의 ~않다'라는 뜻이라서요… 'too hard'라고 하면 돼요.",
+          },
+          pron: {
+            word: 'hard',
+            tip: "'hard'는 혀를 살짝 말아서 '하-ㄹ드'처럼 해봐요.",
+            attempts: [
+              { pron: 66, prosody: 72, fluency: 79, wordScore: 61 },
+              { pron: 87, prosody: 83, fluency: 90, wordScore: 86 },
+            ],
+            praise: "Oh, um, that's perfect!",
+          },
+        },
+        { speaker: 'npc', text: "Okay, I'll, um, take a coffee break then. Thanks for the advice!", face: 'happy', end: true },
+      ],
+      dream: [
+        { speaker: 'npc', text: "Can I, um, tell you something? I've never told anyone.", face: 'base' },
+        { speaker: 'me', text: "Sure. I'm listening." },
+        { speaker: 'npc', text: "I want to be a doctor. But, uh, I'm scared I'm not smart enough.", face: 'sad' },
+        {
+          speaker: 'me',
+          text: "Don't worry. You are enough smart.",
+          issue: {
+            type: 'expression',
+            bad: 'enough smart',
+            good: 'smart enough',
+            userText: "Don't worry. You are enough smart.",
+            fullCorrect: "Don't worry. You're smart enough.",
+            koExplain: "아, 'enough'는 형용사 뒤에 와요. 'smart enough'라고 하면 돼요.",
+          },
+          pron: {
+            word: 'enough',
+            tip: "'enough'는 앞은 약하게, '너프'를 세게 해서 '이-너프'예요.",
+            attempts: [
+              { pron: 64, prosody: 70, fluency: 77, wordScore: 58 },
+              { pron: 86, prosody: 82, fluency: 89, wordScore: 85 },
+            ],
+            praise: 'Wow, um, that was great!',
+          },
+        },
+        { speaker: 'npc', text: 'Thank you. That, um, really means a lot to me.', face: 'happy' },
+        {
+          speaker: 'me',
+          text: 'I think you will be a great doctor in someday.',
+          minor: { wrong: 'a great doctor in someday', right: 'a great doctor someday', bad: 'in someday', good: 'someday', rule: '전치사' },
+        },
+        { speaker: 'npc', text: "I hope so! I'll, uh, keep working hard. Thanks, friend.", face: 'happy', end: true },
+      ],
+    },
+  },
+  {
+    id: 'mia',
+    name: 'Mia',
+    placeId: 'park',
+    spot: { x: 28, y: 42, size: 72 },
+    role: '여성 · 20대 · 매일 아침 달리는 러너',
+    info: [
+      ['성격', '에너지 넘치고 시원시원함'],
+      ['목소리', '여성 · 경쾌한 톤'],
+      ['말 속도', '빠름'],
+      ['말투', '짧고 활기찬 구어체, Awesome!'],
+    ],
+    stars: 2,
+    look: { hair: '#C8553D', shirt: '#FF8FA3', pony: true },
+    voice: { pitch: 1.15, rate: 1.1, azure: { voice: 'en-US-AriaNeural', koVoice: 'ko-KR-YuJinNeural', rate: '+8%' } },
+    topics: [
+      { id: 'run', title: '운동 이야기', minAffinity: 0 },
+      { id: 'way', title: '길 물어보기', minAffinity: 0 },
+    ],
+    failLine: '괜찮아! 다음에 또 하면 돼, 파이팅!',
+    persona: {
+      personality: '에너지 넘치고 시원시원함',
+      englishStyle: '짧고 활기찬 구어체, Awesome! 같은 감탄',
+      koreanStyle: '경쾌한 반말',
+      examples: ['Awesome! You should totally join me tomorrow!', '아 그거 진짜 많이들 틀려! 이렇게 말하면 돼!'],
+    },
+    scripts: {
+      run: [
+        { speaker: 'npc', text: 'Whew! Hey there! Are you here for a run too?', face: 'happy' },
+        {
+          speaker: 'me',
+          text: 'No, I am just walking. You run every day?',
+          issue: {
+            type: 'expression',
+            bad: 'You run every day?',
+            good: 'Do you run every day?',
+            userText: 'No, I am just walking. You run every day?',
+            fullCorrect: "No, I'm just walking. Do you run every day?",
+            koExplain: "아 그거 진짜 많이들 틀려! 질문할 땐 앞에 'Do'를 붙여야 해!",
+          },
+          pron: {
+            word: 'every',
+            tip: "'every'의 v는 윗니로 아랫입술을 살짝 물고! '에브리' 말고 '에v리'!",
+            attempts: [
+              { pron: 65, prosody: 72, fluency: 80, wordScore: 59 },
+              { pron: 88, prosody: 85, fluency: 91, wordScore: 87 },
+            ],
+            praise: 'Yes! Nailed it!',
+          },
+        },
+        { speaker: 'npc', text: 'Yep! Five kilometers every single morning. Keeps me happy!', face: 'happy' },
+        {
+          speaker: 'me',
+          text: 'Wow. I want to start running, but I am lazy person.',
+          minor: { wrong: 'I am lazy person', right: 'I am a lazy person', bad: 'lazy', good: 'a lazy', rule: '관사' },
+        },
+        { speaker: 'npc', text: 'Haha, no way! Just start with ten minutes. Wanna join me tomorrow?', face: 'happy' },
+        { speaker: 'me', text: 'Sure! See you tomorrow morning.' },
+        { speaker: 'npc', text: "Awesome! Seven a.m., right here. Don't be late!", face: 'happy', end: true },
+      ],
+      way: [
+        { speaker: 'npc', text: 'Oh, hey! You look a little lost. Need some help?', face: 'base' },
+        {
+          speaker: 'me',
+          text: 'Yes. How can I go to the subway station?',
+          issue: {
+            type: 'expression',
+            bad: 'How can I go to',
+            good: 'How do I get to',
+            userText: 'Yes. How can I go to the subway station?',
+            fullCorrect: 'Yes. How do I get to the subway station?',
+            koExplain: "그것도 뜻은 통해! 근데 길 물을 땐 'How do I get to ~?'가 훨씬 자연스러워!",
+          },
+          pron: {
+            word: 'station',
+            tip: "'station'은 '스'를 짧게 붙여서 '스테이션' 한 번에!",
+            attempts: [
+              { pron: 67, prosody: 73, fluency: 79, wordScore: 62 },
+              { pron: 89, prosody: 85, fluency: 91, wordScore: 88 },
+            ],
+            praise: 'Perfect! Totally natural!',
+          },
+        },
+        { speaker: 'npc', text: "Easy! Go straight past the fountain, then turn left. It's like five minutes.", face: 'base' },
+        { speaker: 'me', text: 'Thank you so much. You are very kind.' },
+        { speaker: 'npc', text: 'No problem! Is it your first time in this park?', face: 'happy' },
+        {
+          speaker: 'me',
+          text: 'Yes. This park is more bigger than I thought.',
+          minor: {
+            wrong: 'This park is more bigger than I thought',
+            right: 'This park is bigger than I thought',
+            bad: 'more bigger',
+            good: 'bigger',
+            rule: '비교급',
+          },
+        },
+        { speaker: 'npc', text: "Right? Come back on the weekend, there's a cute flower market! Bye!", face: 'happy', end: true },
+      ],
+    },
+  },
+  {
+    id: 'ben',
+    name: 'Ben',
+    placeId: 'park',
+    spot: { x: 72, y: 26, size: 72 },
+    role: '남성 · 70대 · 강아지 Max와 산책하는 할아버지',
+    info: [
+      ['성격', '다정하고 이야기를 좋아함'],
+      ['목소리', '남성 · 따뜻한 톤'],
+      ['말 속도', '느림'],
+      ['말투', '천천히, 옛날이야기를 곁들임'],
+    ],
+    stars: 1,
+    look: { hair: '#E6E6E6', shirt: '#8FB996' },
+    voice: { pitch: 0.85, rate: 0.9, azure: { voice: 'en-US-GuyNeural', koVoice: 'ko-KR-HyunsuNeural', pitch: '-5%', rate: '-8%' } },
+    topics: [
+      { id: 'dog', title: '강아지 이야기', minAffinity: 0 },
+      { id: 'walk', title: '공원 산책 이야기', minAffinity: 0 },
+    ],
+    failLine: '허허, 괜찮다네. 다음에 또 해보세.',
+    persona: {
+      personality: '다정하고 이야기를 좋아함',
+      englishStyle: '천천히, 쉬운 단어, 옛날이야기를 곁들임',
+      koreanStyle: '다정한 할아버지 말투 (~라네, ~하게)',
+      examples: ["Ah, when I was your age, this park was just a field. Can you imagine?", "허허, 그럴 땐 'feed'라고 한다네."],
+    },
+    scripts: {
+      dog: [
+        { speaker: 'npc', text: "Oh, hello there! Don't worry, Max is friendly. He just loves people.", face: 'happy' },
+        {
+          speaker: 'me',
+          text: 'He is so cute! How old he is?',
+          issue: {
+            type: 'expression',
+            bad: 'How old he is?',
+            good: 'How old is he?',
+            userText: 'He is so cute! How old he is?',
+            fullCorrect: "He's so cute! How old is he?",
+            koExplain: "허허, 물어볼 땐 순서를 바꿔서 'How old is he?'라고 한다네.",
+          },
+          pron: {
+            word: 'old',
+            tip: "'old'는 '올드'보다 입을 둥글게 '오울드', 천천히 해보게.",
+            attempts: [
+              { pron: 68, prosody: 74, fluency: 80, wordScore: 63 },
+              { pron: 90, prosody: 86, fluency: 92, wordScore: 89 },
+            ],
+            praise: 'Wonderful! Just right.',
+          },
+        },
+        { speaker: 'npc', text: "He's ten years old. An old man, just like me! Ha ha.", face: 'happy' },
+        { speaker: 'me', text: 'I want to have a dog, but my apartment is small.' },
+        { speaker: 'npc', text: 'Ah, a small dog would be just fine. Have you ever had a pet?', face: 'base' },
+        {
+          speaker: 'me',
+          text: 'Yes, I had a cat when I was child.',
+          minor: { wrong: 'when I was child', right: 'when I was a child', bad: 'child', good: 'a child', rule: '관사' },
+        },
+        { speaker: 'npc', text: 'Cats are lovely too. Well, Max wants to keep walking. Nice to meet you!', face: 'happy', end: true },
+      ],
+      walk: [
+        { speaker: 'npc', text: "Beautiful day, isn't it? I walk in this park every morning.", face: 'happy' },
+        { speaker: 'me', text: 'Yes, the weather is really nice today.' },
+        { speaker: 'npc', text: "I've lived here for forty years. The trees were so small back then.", face: 'base' },
+        {
+          speaker: 'me',
+          text: 'Wow. The park must changed a lot.',
+          minor: { wrong: 'must changed', right: 'must have changed', bad: 'must changed', good: 'must have changed', rule: '시제' },
+        },
+        { speaker: 'npc', text: 'Oh yes, very much. But the ducks are still here! Do you see them?', face: 'happy' },
+        {
+          speaker: 'me',
+          text: 'Yes! Can I give food to the ducks?',
+          issue: {
+            type: 'expression',
+            bad: 'give food to the ducks',
+            good: 'feed the ducks',
+            userText: 'Yes! Can I give food to the ducks?',
+            fullCorrect: 'Yes! Can I feed the ducks?',
+            koExplain: "허허, 동물에게 먹이를 줄 땐 'feed' 한 단어면 충분하다네.",
+          },
+          pron: {
+            word: 'feed',
+            tip: "'feed'의 f는 윗니를 아랫입술에 대고 바람을 내보내게. '피드'가 아니라네.",
+            attempts: [
+              { pron: 64, prosody: 71, fluency: 78, wordScore: 58 },
+              { pron: 87, prosody: 84, fluency: 90, wordScore: 86 },
+            ],
+            praise: 'Splendid! Very good.',
+          },
+        },
+        { speaker: 'npc', text: 'Just a little bread, they say. Enjoy your walk, young friend!', face: 'happy', end: true },
+      ],
+    },
+  },
+];

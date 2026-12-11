@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useStore } from './store';
 import Intro from './screens/Intro';
 import Village from './screens/Village';
-import Cafe from './screens/Cafe';
+import Place from './screens/Place';
 import Talk from './screens/Talk';
 import Report from './screens/Report';
 import Quiz from './screens/Quiz';
@@ -27,7 +27,7 @@ export default function App() {
         <>
           {screen === 'intro' && <Intro />}
           {screen === 'village' && <Village />}
-          {screen === 'cafe' && <Cafe />}
+          {screen === 'place' && <Place />}
           {screen === 'talk' && <Talk />}
           {screen === 'report' && <Report />}
           {screen === 'quiz' && <Quiz />}

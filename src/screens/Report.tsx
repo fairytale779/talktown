@@ -1,6 +1,6 @@
 import { activeReviews, useStore } from '../store';
 import { NPC_BY_ID } from '../data/npcs';
-import { PLACES, talksToNext } from '../data/places';
+import { PLACE_BY_ID, PLACES, talksToNext } from '../data/places';
 import Character from '../components/Character';
 import { Mark } from '../components/icons';
 import { useSpeech } from '../lib/useSpeech';
@@ -12,6 +12,9 @@ export default function Report() {
   const reviews = useStore((s) => s.reviews);
   const progress = useStore((s) => s.progress);
   const go = useStore((s) => s.go);
+  const placeName = useStore((s) => PLACE_BY_ID[s.place]?.name ?? '카페');
+  // 받침 있으면 '으로' (공원으로), 없으면 '로' (카페로)
+  const backLabel = `${placeName}${(placeName.charCodeAt(placeName.length - 1) - 0xac00) % 28 ? '으로' : '로'} 돌아가기`;
   const startQuiz = useStore((s) => s.startQuiz);
   const { say } = useSpeech();
 
@@ -106,8 +109,8 @@ export default function Report() {
       <button className="btn pri" style={{ marginTop: 'auto' }} disabled={!quizCount} onClick={() => startQuiz('report')}>
         복습 퀴즈 풀기 <span className="badge en">{quizCount}</span>
       </button>
-      <button className="link" onClick={() => go('cafe')}>
-        카페로 돌아가기
+      <button className="link" onClick={() => go('place')}>
+        {backLabel}
       </button>
     </section>
   );

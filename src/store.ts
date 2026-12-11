@@ -6,7 +6,7 @@ import { localDate, yesterday } from './lib/util';
 import { setMuted } from './lib/audio';
 import type { SpeechStatus } from './lib/azure';
 
-export type Screen = 'intro' | 'village' | 'cafe' | 'talk' | 'report' | 'quiz';
+export type Screen = 'intro' | 'village' | 'place' | 'talk' | 'report' | 'quiz';
 
 export interface ReportData {
   session: Session;
@@ -23,6 +23,7 @@ interface State {
   reviews: ReviewItem[];
   talk: { npcId: string; topicId: string } | null;
   report: ReportData | null;
+  place: string; // 지금 있는 장소 id (카페, 공원…)
   quizBack: Screen; // 퀴즈 닫으면 돌아갈 화면
   toast: { text: string; key: number } | null;
   greet: boolean; // 인트로 직후 카페에서 인사할지
@@ -30,6 +31,7 @@ interface State {
 
   init: () => Promise<void>;
   go: (s: Screen) => void;
+  enterPlace: (placeId: string) => void;
   showToast: (text: string) => void;
   setProfile: (patch: Partial<Profile>) => void;
   startTalk: (npcId: string, topicId: string) => void;
@@ -49,7 +51,8 @@ export const useStore = create<State>((set, get) => ({
   reviews: [],
   talk: null,
   report: null,
-  quizBack: 'cafe',
+  place: 'cafe',
+  quizBack: 'place',
   toast: null,
   greet: false,
   speech: 'unknown',
@@ -63,10 +66,12 @@ export const useStore = create<State>((set, get) => ({
       data = { reviews: [], progress: {}, profile: DEFAULT_PROFILE };
     }
     setMuted(data.profile.muted);
-    set({ ...data, loaded: true, screen: data.profile.introEnabled ? 'intro' : 'cafe', greet: !data.profile.introEnabled });
+    set({ ...data, loaded: true, screen: data.profile.introEnabled ? 'intro' : 'place', greet: !data.profile.introEnabled });
   },
 
   go: (screen) => set({ screen }),
+
+  enterPlace: (place) => set({ place, screen: 'place' }),
 
   showToast: (text) => set({ toast: { text, key: Date.now() } }),
 

@@ -1,13 +1,16 @@
-import type { NpcDef } from './types';
+import type { NpcDef, ScriptTurn } from './types';
+import { EXTRA_SCRIPTS } from './scripts';
+import { NEW_NPCS } from './npcs-new';
 
 // NPC 정의 (SPEC 6장). 새 NPC는 이 배열에 추가만 하면 됨.
-// MVP: Emma, Ryan, Lily, Mochi. Jake/Sofia/Mr. Grant는 데이터만 (장소 잠금).
+// 카페: Emma, Ryan, Lily (+Noah) · 공원: Mia, Ben (npcs-new.ts) · 복습: Mochi. Jake/Sofia/Mr. Grant는 데이터만 (장소 잠금).
 
 export const NPCS: NpcDef[] = [
   {
     id: 'emma',
     name: 'Emma',
     placeId: 'cafe',
+    spot: { x: 50, y: 58, size: 84 },
     role: '여성 · 20대 · 바리스타',
     info: [
       ['성격', '밝고 리액션이 큼'],
@@ -34,54 +37,57 @@ export const NPCS: NpcDef[] = [
         "앗, 그건 이렇게 말하면 더 자연스러워! 'Could you ~?' 해봐~",
       ],
     },
-    script: [
-      { speaker: 'npc', text: 'Hey, welcome in! Oh my gosh, I love your jacket! What can I get you?', face: 'happy' },
-      {
-        speaker: 'me',
-        text: 'Can I get a iced vanilla latte?',
-        minor: { wrong: 'a iced vanilla latte', right: 'an iced vanilla latte', bad: 'a', good: 'an', rule: '관사' },
-      },
-      { speaker: 'npc', text: 'Ooh, great choice! What size would you like?', face: 'base' },
-      {
-        speaker: 'me',
-        text: 'Large, please. And I want that you make it less sweet.',
-        issue: {
-          type: 'expression',
-          bad: 'I want that you',
-          good: 'Could you',
-          userText: 'I want that you make it less sweet.',
-          fullCorrect: 'Could you make it less sweet?',
-          koExplain: "앗, 'I want that you'는 좀 어색해! 부탁할 땐 'Could you'라고 하면 자연스러워~",
+    scripts: {
+      order: [
+        { speaker: 'npc', text: 'Hey, welcome in! Oh my gosh, I love your jacket! What can I get you?', face: 'happy' },
+        {
+          speaker: 'me',
+          text: 'Can I get a iced vanilla latte?',
+          minor: { wrong: 'a iced vanilla latte', right: 'an iced vanilla latte', bad: 'a', good: 'an', rule: '관사' },
         },
-        pron: {
-          word: 'less',
-          tip: "'less'의 L 소리가 약했어. 혀끝을 윗니 뒤에 살짝 붙여봐!",
-          attempts: [
-            { pron: 64, prosody: 70, fluency: 78, wordScore: 58 },
-            { pron: 88, prosody: 82, fluency: 91, wordScore: 86 },
-          ],
-          praise: 'Perfect! You got it!',
+        { speaker: 'npc', text: 'Ooh, great choice! What size would you like?', face: 'base' },
+        {
+          speaker: 'me',
+          text: 'Large, please. And I want that you make it less sweet.',
+          issue: {
+            type: 'expression',
+            bad: 'I want that you',
+            good: 'Could you',
+            userText: 'I want that you make it less sweet.',
+            fullCorrect: 'Could you make it less sweet?',
+            koExplain: "앗, 'I want that you'는 좀 어색해! 부탁할 땐 'Could you'라고 하면 자연스러워~",
+          },
+          pron: {
+            word: 'less',
+            tip: "'less'의 L 소리가 약했어. 혀끝을 윗니 뒤에 살짝 붙여봐!",
+            attempts: [
+              { pron: 64, prosody: 70, fluency: 78, wordScore: 58 },
+              { pron: 88, prosody: 82, fluency: 91, wordScore: 86 },
+            ],
+            praise: 'Perfect! You got it!',
+          },
         },
-      },
-      { speaker: 'npc', text: 'Totally! Less sweet, got it. Anything else for you?', face: 'happy' },
-      {
-        speaker: 'me',
-        text: "No, that's all. My friend recommend this place.",
-        minor: {
-          wrong: 'My friend recommend this place',
-          right: 'My friend recommended this place',
-          bad: 'recommend',
-          good: 'recommended',
-          rule: '시제',
+        { speaker: 'npc', text: 'Totally! Less sweet, got it. Anything else for you?', face: 'happy' },
+        {
+          speaker: 'me',
+          text: "No, that's all. My friend recommend this place.",
+          minor: {
+            wrong: 'My friend recommend this place',
+            right: 'My friend recommended this place',
+            bad: 'recommend',
+            good: 'recommended',
+            rule: '시제',
+          },
         },
-      },
-      { speaker: 'npc', text: "Aww, that's so sweet! Tell your friend I said hi. Here you go!", face: 'happy', end: true },
-    ],
+        { speaker: 'npc', text: "Aww, that's so sweet! Tell your friend I said hi. Here you go!", face: 'happy', end: true },
+      ],
+    },
   },
   {
     id: 'ryan',
     name: 'Ryan',
     placeId: 'cafe',
+    spot: { x: 20, y: 28, size: 68 },
     role: '남성 · 30대 · 까칠한 손님',
     info: [
       ['성격', '퉁명스럽고 말이 짧음'],
@@ -104,38 +110,41 @@ export const NPCS: NpcDef[] = [
       koreanStyle: '짧고 무뚝뚝한 반말',
       examples: ['Yeah? And? Make it quick.', "틀렸어. 'Could you'라고 해. 다시."],
     },
-    script: [
-      { speaker: 'npc', text: '...What. You need something?', face: 'base' },
-      {
-        speaker: 'me',
-        text: 'Sorry. This seat is empty?',
-        issue: {
-          type: 'expression',
-          bad: 'This seat is empty?',
-          good: 'Is this seat taken?',
-          userText: 'This seat is empty?',
-          fullCorrect: 'Is this seat taken?',
-          koExplain: "틀렸어. 자리 물어볼 땐 'Is this seat taken?'이라고 해. 다시.",
+    scripts: {
+      seat: [
+        { speaker: 'npc', text: '...What. You need something?', face: 'base' },
+        {
+          speaker: 'me',
+          text: 'Sorry. This seat is empty?',
+          issue: {
+            type: 'expression',
+            bad: 'This seat is empty?',
+            good: 'Is this seat taken?',
+            userText: 'This seat is empty?',
+            fullCorrect: 'Is this seat taken?',
+            koExplain: "틀렸어. 자리 물어볼 땐 'Is this seat taken?'이라고 해. 다시.",
+          },
+          pron: {
+            word: 'taken',
+            tip: "'taken' 첫 소리 T를 더 세게. 다시 해.",
+            attempts: [
+              { pron: 62, prosody: 68, fluency: 75, wordScore: 55 },
+              { pron: 84, prosody: 80, fluency: 88, wordScore: 82 },
+            ],
+            praise: 'Fine. That works.',
+          },
         },
-        pron: {
-          word: 'taken',
-          tip: "'taken' 첫 소리 T를 더 세게. 다시 해.",
-          attempts: [
-            { pron: 62, prosody: 68, fluency: 75, wordScore: 55 },
-            { pron: 84, prosody: 80, fluency: 88, wordScore: 82 },
-          ],
-          praise: 'Fine. That works.',
-        },
-      },
-      { speaker: 'npc', text: "No. It's not. Go ahead.", face: 'base' },
-      { speaker: 'me', text: 'Thanks. I will be quiet.' },
-      { speaker: 'npc', text: 'Good. ...Huh. Your English is not bad.', face: 'happy', end: true },
-    ],
+        { speaker: 'npc', text: "No. It's not. Go ahead.", face: 'base' },
+        { speaker: 'me', text: 'Thanks. I will be quiet.' },
+        { speaker: 'npc', text: 'Good. ...Huh. Your English is not bad.', face: 'happy', end: true },
+      ],
+    },
   },
   {
     id: 'lily',
     name: 'Lily',
     placeId: 'cafe',
+    spot: { x: 42, y: 8, size: 58 },
     role: '여자아이 · 7살',
     info: [
       ['성격', '호기심 많고 질문 폭탄'],
@@ -158,23 +167,25 @@ export const NPCS: NpcDef[] = [
       koreanStyle: '아이 말투 해요체',
       examples: ['Why do you like coffee? Is it yummy?', '음~ 그건 이렇게 말하는 거래요! 같이 해봐요!'],
     },
-    script: [
-      { speaker: 'npc', text: 'Hi! Why are you here? Do you like coffee?', face: 'happy' },
-      { speaker: 'me', text: 'Yes, I like coffee very much.' },
-      { speaker: 'npc', text: 'Why? Coffee is bitter! I like hot chocolate!', face: 'base' },
-      {
-        speaker: 'me',
-        text: 'Me too. Hot chocolate is more sweet.',
-        minor: {
-          wrong: 'Hot chocolate is more sweet',
-          right: 'Hot chocolate is sweeter',
-          bad: 'more sweet',
-          good: 'sweeter',
-          rule: '비교급',
+    scripts: {
+      drink: [
+        { speaker: 'npc', text: 'Hi! Why are you here? Do you like coffee?', face: 'happy' },
+        { speaker: 'me', text: 'Yes, I like coffee very much.' },
+        { speaker: 'npc', text: 'Why? Coffee is bitter! I like hot chocolate!', face: 'base' },
+        {
+          speaker: 'me',
+          text: 'Me too. Hot chocolate is more sweet.',
+          minor: {
+            wrong: 'Hot chocolate is more sweet',
+            right: 'Hot chocolate is sweeter',
+            bad: 'more sweet',
+            good: 'sweeter',
+            rule: '비교급',
+          },
         },
-      },
-      { speaker: 'npc', text: "Yay! We both like sweet things! We're friends now!", face: 'happy', end: true },
-    ],
+        { speaker: 'npc', text: "Yay! We both like sweet things! We're friends now!", face: 'happy', end: true },
+      ],
+    },
   },
   {
     id: 'mochi',
@@ -266,5 +277,13 @@ export const NPCS: NpcDef[] = [
   },
 ];
 
+// 추가 NPC 합치기 + 기존 NPC에 나머지 주제 대본 합치기
+NPCS.push(...NEW_NPCS);
+for (const n of NPCS) if (EXTRA_SCRIPTS[n.id]) n.scripts = { ...n.scripts, ...EXTRA_SCRIPTS[n.id] };
+
 export const NPC_BY_ID: Record<string, NpcDef> = Object.fromEntries(NPCS.map((n) => [n.id, n]));
 export const npcsAt = (placeId: string) => NPCS.filter((n) => n.placeId === placeId);
+
+/** 연습 모드 대본. 해당 주제 대본이 없으면 첫 번째 대본 */
+export const scriptFor = (npc: NpcDef, topicId: string): ScriptTurn[] =>
+  npc.scripts?.[topicId] ?? Object.values(npc.scripts ?? {})[0] ?? [];

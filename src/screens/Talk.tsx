@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useStore } from '../store';
-import { NPC_BY_ID } from '../data/npcs';
+import { NPC_BY_ID, scriptFor } from '../data/npcs';
 import type { Face, Issue, Minor, ReviewItem, ScriptedPronunciation, ScriptTurn, Session } from '../data/types';
 import { chatTurn, practiceReason } from '../lib/chat';
 import Character from '../components/Character';
@@ -31,7 +31,7 @@ export default function Talk() {
 
   const npc = NPC_BY_ID[talk.npcId];
   const topic = npc.topics.find((t) => t.id === talk.topicId)!;
-  const script: ScriptTurn[] = npc.script ?? [];
+  const script: ScriptTurn[] = scriptFor(npc, talk.topicId);
 
   const { speaking, say, stop, alive } = useSpeech();
   const [face, setFace] = useState<Face>('base');

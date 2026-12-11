@@ -4,13 +4,16 @@ import { NPC_BY_ID, npcsAt } from '../data/npcs';
 import Character from '../components/Character';
 import { CloseIcon, Hearts, SpeakerIcon, Stars } from '../components/icons';
 import { useSpeech } from '../lib/useSpeech';
-import { talksToNext } from '../data/places';
+import { PLACE_BY_ID, talksToNext } from '../data/places';
+import { placeBg } from '../lib/art';
 import { unlockAudio } from '../lib/audio';
 import { ensureMicPermission } from '../lib/azure';
 import { wait } from '../lib/util';
 
-/** S02 카페 + S03 NPC 정보 팝업 */
-export default function Cafe() {
+/** S02 장소(카페·공원…) + S03 NPC 정보 팝업 */
+export default function Place() {
+  const placeId = useStore((s) => s.place);
+  const place = PLACE_BY_ID[placeId] ?? PLACE_BY_ID.cafe;
   const progress = useStore((s) => s.progress);
   const profile = useStore((s) => s.profile);
   const setProfile = useStore((s) => s.setProfile);
@@ -20,10 +23,11 @@ export default function Cafe() {
   const { speaking, say, alive } = useSpeech();
   const [showGuide] = useState(!profile.cafeGuideSeen);
 
-  const npcs = npcsAt('cafe');
-  const [host, ...guests] = npcs;
+  const npcs = npcsAt(place.id);
+  const host = npcs.find((n) => n.greet);
+  const bg = placeBg(place.id);
 
-  // 인트로 직후 Emma 인사 (재방문이면 다른 인사)
+  // 인트로 직후 인사 (재방문이면 다른 인사)
   useEffect(() => {
     const st = useStore.getState();
     if (!st.greet || !host?.greet) return;
@@ -47,59 +51,83 @@ export default function Cafe() {
     setSheet(id);
   };
 
-  const npcButton = (id: string, size: number, opts: { counter?: boolean } = {}) => {
-    const p = progress[id];
-    return (
-      <button className="npc" onClick={() => open(id)} aria-label={`${NPC_BY_ID[id].name}에게 말 걸기`}>
-        {bubble && id === host.id && <span className="say on en">{bubble}</span>}
-        {!p?.met && <span className="new">NEW</span>}
-        <span className="tag">
-          {NPC_BY_ID[id].name} <Hearts n={p?.affinity ?? 0} />
-        </span>
-        <span className="blink">
-          <Character npc={id} size={size} bob={id !== 'ryan'} speaking={speaking === id} />
-        </span>
-        {!opts.counter && <span className="tb" />}
-      </button>
-    );
-  };
-
   return (
-    <section className="scr" aria-label="카페">
+    <section className="scr" aria-label={place.name}>
       <div className="top">
         <button className="pill" onClick={() => go('village')}>
           ← 마을
         </button>
         <div style={{ flex: 1 }}>
-          <div style={{ fontWeight: 700 }}>카페</div>
-          <div style={{ fontSize: 12, color: 'var(--sub)' }}>커피 한 잔과 가벼운 대화</div>
+          <div style={{ fontWeight: 700 }}>{place.name}</div>
+          <div style={{ fontSize: 12, color: 'var(--sub)' }}>{place.desc}</div>
         </div>
         <button className="ic" aria-label={profile.muted ? '소리 켜기' : '소리 끄기'} onClick={() => setProfile({ muted: !profile.muted })}>
           <SpeakerIcon muted={profile.muted} color={profile.muted ? '#9AA0B2' : '#F2F4F8'} />
         </button>
       </div>
 
-      <div className="scene">
-        {host && (
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-            {npcButton(host.id, 80, { counter: true })}
-            <div className="ctr" />
-          </div>
-        )}
-        <div style={{ display: 'flex', justifyContent: 'space-around', alignItems: 'flex-end' }}>
-          {guests.map((g) => (
-            <span key={g.id}>{npcButton(g.id, g.look.kid ? 58 : 66)}</span>
-          ))}
-        </div>
-        <div style={{ display: 'flex', justifyContent: 'center' }}>
+      <div
+        className={'scene' + (bg ? ' has-bg' : ' fb-' + place.id)}
+        style={{ background: bg ? `center bottom / cover no-repeat url(${bg})` : `linear-gradient(${place.tint[0]}, ${place.tint[1]})` }}
+      >
+        {!bg && <FallbackDecor placeId={place.id} />}
+        {npcs.map((n) => {
+          const p = progress[n.id];
+          const sp = n.spot ?? { x: 50, y: 30 };
+          return (
+            <button
+              key={n.id}
+              className="npc"
+              style={{ left: `${sp.x}%`, bottom: `${sp.y}%` }}
+              onClick={() => open(n.id)}
+              aria-label={`${n.name}에게 말 걸기`}
+            >
+              {bubble && n.id === host?.id && <span className="say on en">{bubble}</span>}
+              {!p?.met && <span className="new">NEW</span>}
+              <span className="tag">
+                {n.name} <Hearts n={p?.affinity ?? 0} />
+              </span>
+              <span className="blink">
+                <Character npc={n.id} size={sp.size ?? 66} bob={!n.look.flat} speaking={speaking === n.id} />
+              </span>
+              <span className="shadow" />
+            </button>
+          );
+        })}
+        <span className="me-spot" style={{ left: `${place.meSpot.x}%`, bottom: `${place.meSpot.y}%` }}>
           <Character npc="me" size={54} />
-        </div>
+          <span className="shadow" />
+        </span>
       </div>
       {showGuide && <div className="guide">대화하고 싶은 캐릭터를 눌러보세요</div>}
 
       {sheet && <NpcSheet id={sheet} onClose={() => setSheet(null)} />}
     </section>
   );
+}
+
+/** 배경 그림이 없을 때 쓰는 간단한 장식 (그림 파일을 넣으면 안 보임) */
+function FallbackDecor({ placeId }: { placeId: string }) {
+  if (placeId === 'cafe')
+    return (
+      <>
+        <span className="fb-window" />
+        <span className="fb-menu en">MENU</span>
+        <span className="fb-counter" />
+        <span className="fb-floor" />
+      </>
+    );
+  if (placeId === 'park')
+    return (
+      <>
+        <span className="fb-sun" />
+        <span className="fb-tree" style={{ left: '6%' }} />
+        <span className="fb-tree" style={{ right: '8%', transform: 'scale(0.8)' }} />
+        <span className="fb-grass" />
+        <span className="fb-path" />
+      </>
+    );
+  return null;
 }
 
 function NpcSheet({ id, onClose }: { id: string; onClose: () => void }) {

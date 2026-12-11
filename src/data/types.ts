@@ -134,8 +134,10 @@ export interface NpcDef {
   look: CharacterLook;
   voice: VoiceConfig;
   topics: Topic[];
-  /** M1 스크립트 대화. M3에서 Claude 응답으로 교체. */
-  script?: ScriptTurn[];
+  /** 연습 모드(정해진 대사) 대본: 주제 id별. 없는 주제는 첫 대본을 씀 */
+  scripts?: Record<string, ScriptTurn[]>;
+  /** 장소 화면에서 서 있는 위치 (장면 기준 %: x=가운데, y=발 위치(아래에서)) */
+  spot?: { x: number; y: number; size?: number };
   /** 프롬프트용 페르소나 (M3) */
   persona: { personality: string; englishStyle: string; koreanStyle: string; examples: string[] };
   /** S00 인사 */
@@ -151,4 +153,8 @@ export interface PlaceDef {
   open: boolean;
   ready: boolean; // MVP에서 실제 구현됐는지
   unlockHint?: string;
+  /** 배경 이미지가 없을 때 쓰는 기본 색 (위→아래 그라데이션) */
+  tint: [string, string];
+  /** 장소 화면에서 '나'의 위치 (장면 기준 %) */
+  meSpot: { x: number; y: number };
 }
