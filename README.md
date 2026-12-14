@@ -36,7 +36,7 @@ npm run dev
 
 ### AI 대화 (Claude)
 
-* `.env.local`에 `ANTHROPIC_API_KEY`를 넣는다. 모델은 `server/chat.ts`의 `MODEL` (기본 `claude-opus-5-5`, effort `low`).
+* `.env.local`에 `ANTHROPIC_API_KEY`를 넣는다. 모델은 `server/chat.ts`의 `MODEL` (기본 `claude-haiku-5-5`, effort `low`). **API는 유료 선불 크레딧** (Claude 구독과 별개, console.anthropic.com → Plans & Billing에서 충전). Haiku 기준 대화 1번 약 $0.003.
 * Azure 음성 인식 + Claude가 모두 연결돼야 **AI 모드**. 하나라도 없으면 연습 모드.
 * 로컬 PC가 Node 16이라 로컬 개발 서버에서만 `undici`로 fetch를 채운다 (Vercel은 Node 22라 불필요).
 

@@ -9,7 +9,9 @@ import { checkPasscode, type Env, type Result } from './speechToken';
  * Vercel 함수(api/chat.ts)와 로컬 개발 서버(vite.config.ts)가 함께 쓴다.
  */
 
-export const MODEL = 'claude-opus-5-5';
+// 비용: Haiku 5.5 = 입력 $0.10 / 출력 $0.50 (100만 토큰당), 대화 1번 약 $0.003.
+// 더 정교한 첨삭이 필요하면 'claude-sonnet-5-5'($2/$10)나 'claude-opus-5-5'($4/$20)로 바꿀 수 있음.
+export const MODEL = 'claude-haiku-5-5';
 
 export interface ChatRequest {
   npcId: string;
@@ -164,8 +166,6 @@ export async function chat(env: Env, passcode: string | undefined, body: unknown
       const res = await anthropic.beta.messages.parse({
         model: MODEL,
         max_tokens: 4000,
-        betas: ['server-side-fallback-2026-07-01'],
-        fallbacks: 'default',
         output_config: { effort: 'low', format: REPLY_FORMAT },
         system: systemPrompt(req),
         messages: [{ role: 'user', content: userPrompt(req) }],

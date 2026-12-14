@@ -205,7 +205,6 @@ button:focus-visible { outline: 2px solid var(--ac); outline-offset: 3px; }
 .pp { width: 10px; height: 10px; border-radius: 50%; background: #2c3142; display: inline-block; }
 .pp.on { background: var(--ac); }
 .pp.mint { background: var(--mint); }
-.practice-note { margin-top: 8px; background: #3a2230; color: var(--pink); font-size: 12px; border-radius: 12px; padding: 8px 12px; text-align: center; }
 .paused { font-size: 12px; color: var(--sub); font-weight: 400; }
 .label-chip { align-self: flex-start; font-size: 13px; font-weight: 700; background: #252b47; color: #b9c3ff; padding: 6px 12px; border-radius: 999px; }
 .dialog { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.6); z-index: 40; display: flex; align-items: center; justify-content: center; padding: 24px; animation: fade 0.2s; }

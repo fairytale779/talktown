@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useStore } from '../store';
 import { NPC_BY_ID, scriptFor } from '../data/npcs';
 import type { Face, Issue, Minor, ReviewItem, ScriptedPronunciation, ScriptTurn, Session } from '../data/types';
-import { chatTurn, practiceReason } from '../lib/chat';
+import { chatTurn } from '../lib/chat';
 import Character from '../components/Character';
 import { Mark, MicIcon, SpeakerIcon, Waves } from '../components/icons';
 import { useSpeech } from '../lib/useSpeech';
@@ -47,7 +47,6 @@ export default function Talk() {
   const readyLabel =
     speech === 'azure' && mode.current !== 'script' ? '누르고 있는 동안 말하기' : '누르고 있는 동안 말하기 · 연습 모드(정해진 대사)';
   const [partial, setPartial] = useState('');
-  const [practiceNote, setPracticeNote] = useState('');
   const readyLabelRef = useRef(readyLabel);
   readyLabelRef.current = readyLabel;
   const listening = useRef<Promise<Listening | undefined>>();
@@ -165,7 +164,6 @@ export default function Talk() {
       }
       if (!alive.current) return;
       mode.current = 'script';
-      void practiceReason().then((t) => alive.current && setPracticeNote(t));
       void runNpc();
     }, 500);
     return () => clearTimeout(t);
@@ -337,11 +335,6 @@ export default function Talk() {
         </button>
       </div>
 
-      {practiceNote && (
-        <div className="practice-note" role="status">
-          {practiceNote}
-        </div>
-      )}
       <div className="stage">
         <div className="halo">
           <Character npc={npc.id} face={face} size={140} speaking={speaking === 'main'} />
@@ -421,10 +414,10 @@ export default function Talk() {
             <div style={{ fontWeight: 700 }}>대화를 끝낼까요?</div>
             <div style={{ fontSize: 13, color: 'var(--sub)' }}>마무리 전에 끝내면 친밀도는 오르지 않아요.</div>
             <div style={{ display: 'flex', gap: 10 }}>
-              <button className="btn sec" onClick={() => setConfirmEnd(false)}>
+              <button className="btn sec" style={{ flex: 1 }} onClick={() => setConfirmEnd(false)}>
                 계속하기
               </button>
-              <button className="btn pri" onClick={() => finish(false)}>
+              <button className="btn pri" style={{ flex: 1 }} onClick={() => finish(false)}>
                 끝내기
               </button>
             </div>
